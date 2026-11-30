@@ -1,0 +1,244 @@
+"use client";
+
+import { AnimatePresence } from "framer-motion";
+import { ArrowLeft } from "lucide-react";
+import {
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+} from "react";
+import { MusicPlayerToggle } from "@/components/MusicPlayerToggle";
+import { SnowfallCanvas } from "@/components/SnowfallCanvas";
+import { StringLights } from "@/components/StringLights";
+import { CheckInScreen } from "@/components/screens/CheckInScreen";
+import { ChristmasFinaleScreen } from "@/components/screens/ChristmasFinaleScreen";
+import { ChristmasLetterScreen } from "@/components/screens/ChristmasLetterScreen";
+import { FrostWindowScreen } from "@/components/screens/FrostWindowScreen";
+import { NiceListScreen } from "@/components/screens/NiceListScreen";
+import { OrnamentsScreen } from "@/components/screens/OrnamentsScreen";
+import { StockingScreen } from "@/components/screens/StockingScreen";
+import { applyVipOverrides } from "@/lib/personalize";
+import type { ChristmasConfig } from "@/lib/types";
+
+const VISITOR_NAME_KEY = "xmas_visitor_name";
+
+function subscribeToVisitorName(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener("xmas-name-change", callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener("xmas-name-change", callback);
+  };
+}
+
+function getVisitorNameSnapshot(): string {
+  try {
+    return sessionStorage.getItem(VISITOR_NAME_KEY)?.trim() ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function getVisitorNameServerSnapshot(): string {
+  return "";
+}
+
+interface ChristmasExperienceProps {
+  initialConfig: ChristmasConfig;
+}
+
+export function ChristmasExperience({
+  initialConfig,
+}: ChristmasExperienceProps) {
+  const [baseConfig] = useState<ChristmasConfig>(initialConfig);
+  const [step, setStep] = useState<number>(1);
+  const [sessionId, setSessionId] = useState<number>(0);
+
+  const visitorName = useSyncExternalStore(
+    subscribeToVisitorName,
+    getVisitorNameSnapshot,
+    getVisitorNameServerSnapshot
+  );
+
+  useEffect(() => {
+    document.title = baseConfig.general.siteTitle;
+  }, [baseConfig.general.siteTitle]);
+
+  const { config } = useMemo(
+    () => applyVipOverrides(baseConfig, visitorName),
+    [baseConfig, visitorName]
+  );
+
+  const handleCheckIn = (name: string) => {
+    const clean = name.trim();
+    try {
+      sessionStorage.setItem(VISITOR_NAME_KEY, clean);
+      window.dispatchEvent(new Event("xmas-name-change"));
+    } catch {
+      // ignore storage errors
+    }
+    setStep(2);
+  };
+
+  const handleBack = () => {
+    setStep((prev) => Math.max(1, prev - 1));
+  };
+
+  const handleReplay = () => {
+    setSessionId((prev) => prev + 1);
+    setStep(2);
+  };
+
+  const handleResetName = () => {
+    try {
+      sessionStorage.removeItem(VISITOR_NAME_KEY);
+      window.dispatchEvent(new Event("xmas-name-change"));
+    } catch {
+      // ignore storage errors
+    }
+    setSessionId((prev) => prev + 1);
+    setStep(1);
+  };
+
+  const themeVars = {
+    "--xmas-primary": config.general.primaryColor || "#0B1914",
+    "--xmas-accent": config.general.accentColor || "#F59E0B",
+    "--xmas-crimson": config.general.crimsonColor || "#DC2626",
+  } as CSSProperties;
+
+  return (
+    <div
+      style={themeVars}
+      className="relative flex min-h-[100dvh] w-full justify-center bg-[#060f0c]"
+    >
+      {/* Subtle outer desktop ambiance */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 opacity-60"
+        style={{
+          background:
+            "radial-gradient(circle at 50% 20%, rgba(245,158,11,0.12), transparent 55%), radial-gradient(circle at 20% 80%, rgba(220,38,38,0.12), transparent 50%)",
+        }}
+      />
+
+      {/* Mobile-First Centered Frame */}
+      <main
+        className="relative flex min-h-[100dvh] w-full max-w-[430px] flex-col overflow-hidden shadow-[0_0_80px_rgba(0,0,0,0.8)] sm:border-x sm:border-white/10"
+        style={{
+          background: `radial-gradient(circle at 50% 0%, rgba(245,158,11,0.14) 0%, transparent 45%), linear-gradient(180deg, var(--xmas-primary) 0%, #07110d 100%)`,
+        }}
+      >
+        <SnowfallCanvas intensity={config.general.snowIntensity} />
+        <StringLights />
+
+        {/* Persistent Top Navigation Bar */}
+        <header className="relative z-30 flex items-center justify-between px-4 pt-11 pb-2">
+          <div className="w-20">
+            {step > 1 && (
+              <button
+                type="button"
+                onClick={handleBack}
+                className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/35 px-3 py-1.5 text-xs font-medium text-amber-100 backdrop-blur-md transition hover:border-amber-300/40 hover:bg-black/55 active:scale-95"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Back</span>
+              </button>
+            )}
+          </div>
+
+          {/* Step Dots */}
+          <div
+            aria-label={`Screen ${step} of 7`}
+            className="flex items-center gap-1.5"
+          >
+            {[1, 2, 3, 4, 5, 6, 7].map((idx) => (
+              <span
+                key={idx}
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  idx === step
+                    ? "w-5 bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]"
+                    : idx < step
+                    ? "w-1.5 bg-amber-300/60"
+                    : "w-1.5 bg-white/20"
+                }`}
+              />
+            ))}
+          </div>
+
+          <div className="flex w-20 justify-end">
+            <MusicPlayerToggle
+              key={config.general.bgMusicUrl}
+              musicUrl={config.general.bgMusicUrl}
+              visible={config.general.showMusicToggle}
+            />
+          </div>
+        </header>
+
+        {/* Active Screen Stage */}
+        <div className="relative z-20 flex flex-1 flex-col pb-5">
+          <AnimatePresence mode="wait">
+            {step === 1 && (
+              <CheckInScreen
+                key={`step-1-${sessionId}`}
+                config={config.checkIn}
+                initialName={visitorName}
+                onSubmitName={handleCheckIn}
+              />
+            )}
+            {step === 2 && (
+              <NiceListScreen
+                key={`step-2-${sessionId}`}
+                config={config.niceList}
+                visitorName={visitorName}
+                onNext={() => setStep(3)}
+              />
+            )}
+            {step === 3 && (
+              <OrnamentsScreen
+                key={`step-3-${sessionId}`}
+                config={config.ornaments}
+                visitorName={visitorName}
+                onNext={() => setStep(4)}
+              />
+            )}
+            {step === 4 && (
+              <FrostWindowScreen
+                key={`step-4-${sessionId}`}
+                config={config.frostWindow}
+                visitorName={visitorName}
+                onNext={() => setStep(5)}
+              />
+            )}
+            {step === 5 && (
+              <StockingScreen
+                key={`step-5-${sessionId}`}
+                config={config.stocking}
+                visitorName={visitorName}
+                onNext={() => setStep(6)}
+              />
+            )}
+            {step === 6 && (
+              <ChristmasLetterScreen
+                key={`step-6-${sessionId}`}
+                config={config.letter}
+                visitorName={visitorName}
+                onNext={() => setStep(7)}
+              />
+            )}
+            {step === 7 && (
+              <ChristmasFinaleScreen
+                key={`step-7-${sessionId}`}
+                config={config.finale}
+                visitorName={visitorName}
+                onReplay={handleReplay}
+                onResetName={handleResetName}
+              />
+            )}
+          </AnimatePresence>
+        </div>
+      </main>
+    </div>
+  );
+}
