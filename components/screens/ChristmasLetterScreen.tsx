@@ -133,7 +133,7 @@ export function ChristmasLetterScreen({
                 />
               </svg>
 
-              {/* Golden Wax Seal */}
+              {/* Golden Star Wax Seal */}
               <div className="relative z-10 flex h-full flex-col items-center justify-center pt-5">
                 <motion.div
                   animate={{ scale: [1, 1.06, 1] }}
@@ -142,12 +142,22 @@ export function ChristmasLetterScreen({
                     repeat: Infinity,
                     ease: "easeInOut",
                   }}
-                  className="flex h-20 w-20 flex-col items-center justify-center rounded-full border-2 border-amber-200/80 bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 text-amber-950 shadow-[0_8px_24px_rgba(245,158,11,0.5)]"
+                  className="relative flex h-20 w-20 flex-col items-center justify-center rounded-full border-2 border-amber-200/80 bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 text-amber-950 shadow-[0_8px_24px_rgba(245,158,11,0.5)]"
                 >
-                  <span className="text-[9px] font-bold uppercase tracking-widest">
+                  <svg
+                    viewBox="0 0 64 64"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 h-full w-full opacity-20"
+                  >
+                    <polygon
+                      points="32,6 38,24 57,24 42,35 48,54 32,43 16,54 22,35 7,24 26,24"
+                      fill="#451A03"
+                    />
+                  </svg>
+                  <span className="relative text-[9px] font-bold uppercase tracking-widest">
                     To:
                   </span>
-                  <span className="max-w-[64px] truncate font-serif text-sm font-bold">
+                  <span className="relative max-w-[64px] truncate font-serif text-sm font-bold">
                     {visitorName}
                   </span>
                 </motion.div>

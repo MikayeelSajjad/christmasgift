@@ -13,108 +13,154 @@ interface FrostWindowScreenProps {
   onNext: () => void;
 }
 
-function CozyFireplaceSvg() {
+function PakistaniDecemberNightSvg() {
   return (
     <svg
       viewBox="0 0 360 320"
       className="h-full w-full object-cover"
-      aria-label="Cozy winter fireplace illustration"
+      aria-label="Cozy Pakistani December night with Christmas star, fairy lights, Christmas cake, and warm chai"
     >
       <defs>
-        <linearGradient id="cabinWall" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#1E1B18" />
-          <stop offset="100%" stopColor="#2D1B14" />
+        <linearGradient id="nightWall" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#0A1914" />
+          <stop offset="100%" stopColor="#142921" />
         </linearGradient>
-        <radialGradient id="hearthGlow" cx="50%" cy="68%" r="55%">
-          <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.65" />
-          <stop offset="55%" stopColor="#DC2626" stopOpacity="0.25" />
-          <stop offset="100%" stopColor="#1E1B18" stopOpacity="0" />
+        <linearGradient id="skyGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#07111E" />
+          <stop offset="100%" stopColor="#122B3B" />
+        </linearGradient>
+        <radialGradient id="warmLampGlow" cx="50%" cy="62%" r="55%">
+          <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.45" />
+          <stop offset="60%" stopColor="#D97706" stopOpacity="0.14" />
+          <stop offset="100%" stopColor="#0A1914" stopOpacity="0" />
         </radialGradient>
-        <linearGradient id="nightWindow" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#0F172A" />
-          <stop offset="100%" stopColor="#1E3A5F" />
-        </linearGradient>
       </defs>
 
-      <rect width="360" height="320" fill="url(#cabinWall)" />
-      <rect width="360" height="320" fill="url(#hearthGlow)" />
+      <rect width="360" height="320" fill="url(#nightWall)" />
+      <rect width="360" height="320" fill="url(#warmLampGlow)" />
 
-      {/* Moonlit Snowy Window on Left */}
-      <rect
-        x="26"
-        y="34"
-        width="104"
-        height="112"
-        rx="8"
-        fill="url(#nightWindow)"
+      {/* Arched Night Window with Starry Sky & Christmas Star */}
+      <path
+        d="M84 188 V92 A96 96 0 0 1 276 92 V188 Z"
+        fill="url(#skyGradient)"
         stroke="#78350F"
         strokeWidth="6"
       />
-      <circle cx="98" cy="60" r="11" fill="#FEF3C7" opacity="0.9" />
-      <circle cx="52" cy="54" r="1.5" fill="#FFF" opacity="0.8" />
-      <circle cx="74" cy="70" r="1.8" fill="#FFF" opacity="0.7" />
-      <circle cx="44" cy="90" r="1.4" fill="#FFF" opacity="0.8" />
-      <path d="M29 124 Q78 112 127 126 V143 H29 Z" fill="#E2E8F0" />
-      <line x1="78" y1="34" x2="78" y2="146" stroke="#78350F" strokeWidth="4" />
-      <line x1="26" y1="90" x2="130" y2="90" stroke="#78350F" strokeWidth="4" />
+      {/* Stars in December sky */}
+      <circle cx="118" cy="78" r="1.5" fill="#FFFBEB" opacity="0.85" />
+      <circle cx="144" cy="54" r="1.3" fill="#FDE68A" opacity="0.8" />
+      <circle cx="232" cy="66" r="1.6" fill="#FFFBEB" opacity="0.85" />
+      <circle cx="248" cy="108" r="1.4" fill="#FDE68A" opacity="0.75" />
+      <circle cx="112" cy="134" r="1.4" fill="#FFFBEB" opacity="0.75" />
 
-      {/* Mini Christmas Tree on Right */}
-      <polygon points="295,92 252,190 338,190" fill="#14532D" />
-      <polygon points="295,60 262,140 328,140" fill="#166534" />
-      <rect x="287" y="190" width="16" height="26" fill="#5C2D0C" />
-      <circle cx="295" cy="56" r="6" fill="#FBBF24" />
-      <circle cx="282" cy="122" r="4" fill="#EF4444" />
-      <circle cx="308" cy="146" r="4" fill="#F59E0B" />
-      <circle cx="275" cy="166" r="4" fill="#38BDF8" />
-      <circle cx="316" cy="172" r="4" fill="#FDE047" />
-
-      {/* Brick Fireplace & Wooden Mantel */}
-      <rect x="86" y="170" width="188" height="122" rx="6" fill="#57261C" />
-      <rect x="74" y="156" width="212" height="18" rx="4" fill="#78350F" />
-
-      {/* Garland on Mantel */}
-      <path
-        d="M84 172 Q128 190 180 174 Q232 190 276 172"
-        stroke="#15803D"
-        strokeWidth="8"
-        strokeLinecap="round"
-        fill="none"
-      />
-      <circle cx="118" cy="180" r="3.5" fill="#FBBF24" />
-      <circle cx="180" cy="175" r="3.5" fill="#EF4444" />
-      <circle cx="242" cy="180" r="3.5" fill="#FBBF24" />
-
-      {/* Firebox */}
-      <path
-        d="M124 292 V222 A56 56 0 0 1 236 222 V292 Z"
-        fill="#1C1917"
-      />
-      {/* Logs */}
-      <rect x="142" y="272" width="76" height="12" rx="6" fill="#5C2D0C" />
-      <rect
-        x="150"
-        y="264"
-        width="60"
-        height="10"
-        rx="5"
-        fill="#451A03"
-        transform="rotate(-8 180 269)"
-      />
-
-      {/* Animated Flames */}
-      <path
-        d="M180 206 C198 228 206 248 196 266 C190 276 170 276 164 266 C154 248 162 228 180 206 Z"
-        fill="#EA580C"
+      {/* Glowing Golden Christmas Star outside window */}
+      <circle
+        cx="180"
+        cy="82"
+        r="24"
+        fill="rgba(251, 191, 36, 0.2)"
         className="animate-pulse"
       />
       <path
-        d="M180 222 C192 238 195 252 188 265 C184 272 176 272 172 265 C165 252 168 238 180 222 Z"
-        fill="#FACC15"
+        d="M180 54 L184 76 L206 82 L184 88 L180 112 L176 88 L154 82 L176 76 Z"
+        fill="#FDE047"
+      />
+      <circle cx="180" cy="82" r="4.5" fill="#FFFBEB" />
+
+      {/* Window Silhouette Rooftops */}
+      <path
+        d="M87 185 V152 H126 V164 H172 V146 H214 V162 H246 V148 H273 V185 Z"
+        fill="#0A1914"
+        opacity="0.9"
+      />
+      <line
+        x1="180"
+        y1="26"
+        x2="180"
+        y2="188"
+        stroke="#78350F"
+        strokeWidth="4"
+      />
+      <line
+        x1="84"
+        y1="138"
+        x2="276"
+        y2="138"
+        stroke="#78350F"
+        strokeWidth="4"
       />
 
-      {/* Floor Rug */}
-      <rect x="20" y="290" width="320" height="30" fill="#3B1D12" />
-      <ellipse cx="180" cy="304" rx="115" ry="12" fill="#991B1B" opacity="0.85" />
+      {/* Draped Warm Fairy Lights Across Top */}
+      <path
+        d="M12 22 Q95 54 180 28 Q265 54 348 22"
+        stroke="rgba(253, 230, 138, 0.45)"
+        strokeWidth="1.6"
+        fill="none"
+      />
+      {[
+        { x: 40, y: 31, c: "#FDE047" },
+        { x: 84, y: 39, c: "#EF4444" },
+        { x: 132, y: 36, c: "#FBBF24" },
+        { x: 180, y: 29, c: "#FEF3C7" },
+        { x: 228, y: 36, c: "#10B981" },
+        { x: 276, y: 39, c: "#F59E0B" },
+        { x: 320, y: 31, c: "#FDE047" },
+      ].map((b) => (
+        <circle
+          key={b.x}
+          cx={b.x}
+          cy={b.y + 4}
+          r="4.2"
+          fill={b.c}
+          className="animate-twinkle"
+        />
+      ))}
+
+      {/* Cozy Wooden Table */}
+      <rect x="0" y="246" width="360" height="74" fill="#451A03" />
+      <rect x="0" y="242" width="360" height="8" fill="#78350F" />
+
+      {/* Festive Frosted Christmas Cake on Left-Center */}
+      <ellipse cx="144" cy="252" rx="64" ry="11" fill="#E2E8F0" />
+      <rect x="94" y="206" width="100" height="42" rx="8" fill="#5C2D0C" />
+      {/* White Cream Frosting Drip */}
+      <path
+        d="M94 208 C94 198 194 198 194 208 V220 C184 228 176 216 166 223 C156 230 148 216 138 223 C128 230 120 216 110 222 C100 228 94 218 94 220 Z"
+        fill="#FFFBEB"
+      />
+      {/* Cherries & Holly on Cake */}
+      <circle cx="122" cy="202" r="4.5" fill="#DC2626" />
+      <circle cx="144" cy="199" r="5" fill="#DC2626" />
+      <circle cx="166" cy="202" r="4.5" fill="#DC2626" />
+      <path d="M137 195 Q144 188 151 195" stroke="#15803D" strokeWidth="3" fill="none" />
+
+      {/* Steaming Warm Cup of Chai on Right */}
+      <path
+        d="M276 226 C290 226 290 246 276 246"
+        stroke="#F8FAFC"
+        strokeWidth="4.5"
+        fill="none"
+      />
+      <rect x="234" y="218" width="44" height="36" rx="8" fill="#F8FAFC" />
+      <ellipse cx="256" cy="218" rx="22" ry="5.5" fill="#D97706" />
+      <ellipse cx="256" cy="254" rx="32" ry="6" fill="#CBD5E1" />
+      {/* Gentle Chai Steam */}
+      <path
+        d="M248 208 Q243 198 250 188"
+        stroke="rgba(255,255,255,0.45)"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        fill="none"
+        className="animate-pulse"
+      />
+      <path
+        d="M262 208 Q267 196 260 185"
+        stroke="rgba(255,255,255,0.45)"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        fill="none"
+        className="animate-pulse"
+      />
     </svg>
   );
 }
@@ -133,7 +179,7 @@ export function FrostWindowScreen({
   const [wipedPct, setWipedPct] = useState(0);
   const [revealed, setRevealed] = useState(false);
 
-  const paintFrost = useCallback(() => {
+  const paintWinterFog = useCallback(() => {
     const canvas = canvasRef.current;
     const container = containerRef.current;
     if (!canvas || !container) return;
@@ -148,39 +194,40 @@ export function FrostWindowScreen({
 
     ctx.globalCompositeOperation = "source-over";
     const grad = ctx.createLinearGradient(0, 0, width, height);
-    grad.addColorStop(0, "rgba(219, 234, 254, 0.96)");
-    grad.addColorStop(0.5, "rgba(241, 245, 249, 0.94)");
-    grad.addColorStop(1, "rgba(191, 219, 254, 0.96)");
+    grad.addColorStop(0, "rgba(218, 232, 230, 0.96)");
+    grad.addColorStop(0.5, "rgba(235, 243, 240, 0.94)");
+    grad.addColorStop(1, "rgba(203, 224, 220, 0.96)");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, width, height);
 
-    // Subtle crystalline frost speckles
-    for (let i = 0; i < 420; i++) {
+    // Soft misty winter fog texture
+    for (let i = 0; i < 360; i++) {
       const x = Math.random() * width;
       const y = Math.random() * height;
-      const r = 0.8 + Math.random() * 2.4;
+      const r = 1 + Math.random() * 3.5;
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fillStyle =
-        i % 2 === 0 ? "rgba(255,255,255,0.65)" : "rgba(147,197,253,0.45)";
+        i % 2 === 0
+          ? "rgba(255, 255, 255, 0.45)"
+          : "rgba(186, 212, 206, 0.35)";
       ctx.fill();
     }
 
-    // Prompt watermark on frost
-    ctx.fillStyle = "rgba(30, 58, 138, 0.42)";
+    ctx.fillStyle = "rgba(15, 45, 34, 0.55)";
     ctx.font = "600 15px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("❄️ Rub gently to clear frost ❄️", width / 2, height / 2);
+    ctx.fillText("✨ Rub gently to clear the fog ✨", width / 2, height / 2);
   }, []);
 
   useEffect(() => {
-    paintFrost();
+    paintWinterFog();
     const handleResize = () => {
-      if (!revealed) paintFrost();
+      if (!revealed) paintWinterFog();
     };
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
-  }, [paintFrost, revealed]);
+  }, [paintWinterFog, revealed]);
 
   const measureCleared = useCallback(() => {
     const now = performance.now();
@@ -198,7 +245,7 @@ export function FrostWindowScreen({
     const data = ctx.getImageData(0, 0, width, height).data;
     let cleared = 0;
     let sampled = 0;
-    const step = 16; // sample every 4th pixel (4 * 4 bytes)
+    const step = 16;
 
     for (let i = 3; i < data.length; i += step) {
       sampled += 1;
@@ -251,18 +298,18 @@ export function FrostWindowScreen({
         </h2>
         <p className="mt-1 text-sm text-slate-300/85">
           {revealed
-            ? "Warmth & cozy vibes revealed ✨"
+            ? "Warm December vibes revealed ✨"
             : personalize(config.hint, visitorName, senderName)}
         </p>
       </div>
 
-      {/* Frost Window Frame */}
+      {/* Misty December Window Frame */}
       <div className="relative my-3 w-full">
         <div
           ref={containerRef}
           className="relative h-[320px] w-full overflow-hidden rounded-3xl border-4 border-amber-900/70 bg-slate-900 shadow-[0_20px_50px_rgba(0,0,0,0.5)]"
         >
-          {/* Underlying Photo or Cozy Animated Fireplace SVG */}
+          {/* Underlying Photo or Cozy Pakistani December Night SVG */}
           {config.revealImageUrl.trim() ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -271,10 +318,10 @@ export function FrostWindowScreen({
               className="h-full w-full object-cover"
             />
           ) : (
-            <CozyFireplaceSvg />
+            <PakistaniDecemberNightSvg />
           )}
 
-          {/* Frosted Glass Canvas Overlay */}
+          {/* Winter Fog Canvas Overlay */}
           <canvas
             ref={canvasRef}
             onPointerDown={(e) => {
@@ -293,7 +340,9 @@ export function FrostWindowScreen({
               isDrawingRef.current = false;
             }}
             className={`absolute inset-0 z-10 h-full w-full touch-none select-none transition-opacity duration-700 ${
-              revealed ? "pointer-events-none opacity-0" : "cursor-crosshair opacity-100"
+              revealed
+                ? "pointer-events-none opacity-0"
+                : "cursor-crosshair opacity-100"
             }`}
           />
 
@@ -333,13 +382,13 @@ export function FrostWindowScreen({
       >
         {revealed ? (
           <>
-            <span>Check Your Stocking</span>
+            <span>Open Christmas Wishes</span>
             <ArrowRight className="h-4 w-4" />
           </>
         ) : (
           <>
             <Sparkles className="h-4 w-4" />
-            <span>Wipe frost to continue ({Math.min(100, wipedPct)}%)</span>
+            <span>Wipe the fog to continue ({Math.min(100, wipedPct)}%)</span>
           </>
         )}
       </button>

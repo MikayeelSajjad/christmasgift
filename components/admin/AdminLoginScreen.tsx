@@ -64,13 +64,13 @@ export function AdminLoginScreen({ onSuccess }: AdminLoginScreenProps) {
         <div className="text-center">
           <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/25 bg-amber-400/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-300">
             <Sparkles className="h-3 w-3" />
-            North Pole Control Room
+            Christmas Control Room
           </span>
           <h1 className="mt-3 font-serif text-3xl font-bold text-amber-50">
             Admin Sign In
           </h1>
           <p className="mt-1.5 text-sm text-slate-300/80">
-            Customize themes, messages, VIP surprises & holiday media.
+            Customize themes, messages, VIP surprises & visitor replies.
           </p>
         </div>
 

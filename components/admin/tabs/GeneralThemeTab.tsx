@@ -87,7 +87,7 @@ export function GeneralThemeTab({ general, onChange }: GeneralThemeTabProps) {
             label="Site Title"
             value={general.siteTitle}
             onChange={(v) => update("siteTitle", v)}
-            placeholder="North Pole Express • Christmas Surprise"
+            placeholder="Merry Christmas ✨ • Festive Surprise"
           />
           <AdminTextInput
             label="Default Fallback Sender"
@@ -243,8 +243,8 @@ export function GeneralThemeTab({ general, onChange }: GeneralThemeTabProps) {
         description="Tune particle density and upload or link festive background audio."
       >
         <FieldWrapper
-          label={`Snow Intensity (${general.snowIntensity}%)`}
-          hint="0% disables snowfall; 100% creates a heavy winter blizzard."
+          label={`Starlight & Sparkle Intensity (${general.snowIntensity}%)`}
+          hint="0% disables floating golden stars; 100% creates a bright starry December sky."
         >
           <input
             type="range"

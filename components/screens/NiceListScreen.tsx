@@ -58,7 +58,7 @@ export function NiceListScreen({
   const handlePointerDown = () => {
     if (verified) return;
     setScanning(true);
-    setHintText("Scanning North Pole archives...");
+    setHintText("Checking Christmas spirit...");
     startTimeRef.current = performance.now();
 
     const tick = (now: number) => {
@@ -110,7 +110,7 @@ export function NiceListScreen({
           >
             <span className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-emerald-300">
               <Sparkles className="h-3 w-3" />
-              North Pole Verification
+              Christmas Star Check
             </span>
 
             <h2 className="font-serif text-2xl font-bold leading-snug text-amber-50 sm:text-[28px]">
@@ -229,8 +229,8 @@ export function NiceListScreen({
               </p>
 
               <div className="mt-5 flex items-center justify-between text-[11px] uppercase tracking-widest text-amber-200/65">
-                <span>Seal #NP-1225</span>
-                <span>Approved by Santa</span>
+                <span>December 25</span>
+                <span>Merry Christmas</span>
               </div>
             </div>
 
@@ -239,7 +239,7 @@ export function NiceListScreen({
               onClick={onNext}
               className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-400 px-6 py-3.5 text-base font-semibold text-slate-950 shadow-[0_10px_28px_rgba(245,158,11,0.35)] transition hover:brightness-105 active:scale-[0.98]"
             >
-              <span>Decorate the Tree</span>
+              <span>Light Up the Tree</span>
               <ArrowRight className="h-4 w-4" />
             </button>
           </motion.div>

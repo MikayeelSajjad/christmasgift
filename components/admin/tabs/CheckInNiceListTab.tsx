@@ -28,7 +28,7 @@ export function CheckInNiceListTab({
       </div>
 
       <SectionCard
-        title="Screen 1 • North Pole Check-In"
+        title="Screen 1 • Merry Christmas Check-In"
         description="First screen visitors see when they enter their name."
       >
         <AdminTextInput
@@ -51,8 +51,8 @@ export function CheckInNiceListTab({
       </SectionCard>
 
       <SectionCard
-        title="Screen 2 • Official Nice List Scanner"
-        description="Fingerprint-snowflake scan prompt and certificate text."
+        title="Screen 2 • Christmas Star Spirit Check"
+        description="Fingerprint-star scan prompt and Certified Christmas Star card text."
       >
         <AdminTextInput
           label="Scanner Heading"
@@ -62,7 +62,7 @@ export function CheckInNiceListTab({
         />
         <div className="grid gap-4 sm:grid-cols-2">
           <AdminTextInput
-            label="Certificate Badge Title"
+            label="Star Certificate Badge Title"
             value={niceList.badgeTitle}
             onChange={(v) =>
               onChangeNiceList({ ...niceList, badgeTitle: v })
@@ -77,12 +77,12 @@ export function CheckInNiceListTab({
           />
         </div>
         <AdminTextArea
-          label="Universal Nice List Note"
+          label="Universal Christmas Blessing Note"
           value={niceList.note}
           onChange={(v) => onChangeNiceList({ ...niceList, note: v })}
           rows={3}
           supportsName
-          hint="Tip: VIP People Overrides can replace this note for specific names."
+          hint="Tip: VIP People overrides can replace this note for specific names."
         />
       </SectionCard>
     </div>

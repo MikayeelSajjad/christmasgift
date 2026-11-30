@@ -31,65 +31,103 @@ export function StockingScreen({
           {personalize(config.heading, visitorName, senderName)}
         </h2>
 
-        {/* Cozy Fireplace Stocking Illustration */}
-        <div className="relative mx-auto mt-3 flex w-full max-w-[240px] flex-col items-center">
-          <div className="h-2.5 w-full rounded-full bg-gradient-to-r from-amber-900 via-amber-700 to-amber-900 shadow-lg" />
+        {/* Glowing Golden Christmas Star & Decorated Pine Wreath */}
+        <div className="relative mx-auto mt-2 flex w-full max-w-[240px] flex-col items-center">
           <motion.svg
             viewBox="0 0 180 175"
-            className="-mt-1 h-36 w-36 drop-shadow-[0_14px_26px_rgba(0,0,0,0.45)]"
-            animate={{ rotate: [-1.5, 1.5, -1.5] }}
-            transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-            style={{ transformOrigin: "90px 10px" }}
+            className="h-36 w-36 drop-shadow-[0_14px_28px_rgba(0,0,0,0.45)]"
+            animate={{ scale: [1, 1.025, 1] }}
+            transition={{ duration: 3.8, repeat: Infinity, ease: "easeInOut" }}
             aria-hidden="true"
           >
-            {/* Hanging Loop */}
-            <path
-              d="M84 6 C84 -2, 96 -2, 96 6 V22 H84 Z"
-              fill="#F59E0B"
-            />
-            {/* Stocking Body */}
-            <path
-              d="M60 28 H118 V96 C118 118, 146 118, 152 138 C157 156, 138 168, 114 164 L74 156 C56 152, 52 136, 56 114 Z"
-              fill="#DC2626"
-              stroke="#991B1B"
-              strokeWidth="2.5"
-            />
-            {/* Heel & Toe Accent */}
-            <path
-              d="M126 116 C144 121, 154 134, 150 148 C144 160, 128 164, 118 160 C128 144, 130 130, 126 116 Z"
-              fill="#15803D"
-            />
-            <path
-              d="M58 100 C74 106, 78 124, 68 142 C58 134, 54 118, 58 100 Z"
-              fill="#15803D"
-            />
-            {/* Knit Pattern Dots */}
-            <circle cx="78" cy="74" r="3" fill="#FDE68A" opacity="0.85" />
-            <circle cx="94" cy="74" r="3" fill="#FDE68A" opacity="0.85" />
-            <circle cx="108" cy="74" r="3" fill="#FDE68A" opacity="0.85" />
-            <circle cx="86" cy="90" r="3" fill="#FDE68A" opacity="0.85" />
-            <circle cx="102" cy="90" r="3" fill="#FDE68A" opacity="0.85" />
+            <defs>
+              <radialGradient id="wreathHalo" cx="50%" cy="48%" r="50%">
+                <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.4" />
+                <stop offset="100%" stopColor="#F59E0B" stopOpacity="0" />
+              </radialGradient>
+            </defs>
 
-            {/* Fluffy White Cuff */}
+            <circle cx="90" cy="84" r="72" fill="url(#wreathHalo)" />
+
+            {/* Outer & Inner Pine Wreath Rings */}
+            <circle
+              cx="90"
+              cy="84"
+              r="52"
+              fill="none"
+              stroke="#14532D"
+              strokeWidth="22"
+            />
+            <circle
+              cx="90"
+              cy="84"
+              r="52"
+              fill="none"
+              stroke="#16A34A"
+              strokeWidth="12"
+              strokeDasharray="10 7"
+            />
+            <circle
+              cx="90"
+              cy="84"
+              r="52"
+              fill="none"
+              stroke="#FBBF24"
+              strokeWidth="1.8"
+              strokeDasharray="3 9"
+              opacity="0.75"
+            />
+
+            {/* Wreath Baubles & Berries */}
+            <circle cx="46" cy="64" r="5" fill="#DC2626" />
+            <circle cx="134" cy="64" r="5" fill="#F59E0B" />
+            <circle cx="44" cy="102" r="5" fill="#FDE047" />
+            <circle cx="136" cy="102" r="5" fill="#DC2626" />
+            <circle cx="64" cy="39" r="4" fill="#FDE68A" />
+            <circle cx="116" cy="39" r="4" fill="#EF4444" />
+
+            {/* Glowing Golden Christmas Star in Center */}
+            <path
+              d="M90 46 L96 76 L126 84 L96 92 L90 122 L84 92 L54 84 L84 76 Z"
+              fill="#FDE047"
+              stroke="#F59E0B"
+              strokeWidth="1.5"
+              style={{
+                filter: "drop-shadow(0 0 10px rgba(251, 191, 36, 0.9))",
+              }}
+            />
+            <circle cx="90" cy="84" r="6" fill="#FFFBEB" />
+
+            {/* Crimson Bow & Ribbon Name Banner at Bottom */}
+            <path
+              d="M90 132 C72 118, 58 128, 72 140 C80 146, 88 138, 90 132 Z"
+              fill="#DC2626"
+            />
+            <path
+              d="M90 132 C108 118, 122 128, 108 140 C100 146, 92 138, 90 132 Z"
+              fill="#DC2626"
+            />
+            <circle cx="90" cy="133" r="5.5" fill="#F59E0B" />
+
             <rect
-              x="52"
-              y="18"
-              width="74"
-              height="26"
-              rx="11"
-              fill="#F8FAFC"
-              stroke="#E2E8F0"
+              x="44"
+              y="142"
+              width="92"
+              height="24"
+              rx="12"
+              fill="#FFFBEB"
+              stroke="#F59E0B"
               strokeWidth="2"
             />
             <text
-              x="89"
-              y="35"
+              x="90"
+              y="158"
               textAnchor="middle"
               fontSize="11"
               fontWeight="700"
               fill="#991B1B"
             >
-              {visitorName.slice(0, 10)}
+              {visitorName.slice(0, 12)}
             </text>
           </motion.svg>
         </div>
@@ -126,7 +164,7 @@ export function StockingScreen({
         onClick={onNext}
         className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-400 px-6 py-3.5 text-base font-semibold text-slate-950 shadow-[0_10px_28px_rgba(245,158,11,0.35)] transition hover:brightness-105 active:scale-[0.98]"
       >
-        <span>Continue</span>
+        <span>Read Your Christmas Note</span>
         <ArrowRight className="h-4 w-4" />
       </button>
     </motion.div>

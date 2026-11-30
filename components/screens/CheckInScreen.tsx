@@ -43,14 +43,14 @@ export function CheckInScreen({
       transition={{ duration: 0.45, ease: "easeOut" }}
       className="flex flex-1 flex-col items-center justify-center px-5 py-6 text-center"
     >
-      {/* Festive Snow-Globe / North Pole Crest */}
+      {/* Glowing Golden Christmas Star & Fairy-Lights Crest */}
       <motion.div
         animate={{ y: [0, -6, 0] }}
         transition={{ duration: 4.2, repeat: Infinity, ease: "easeInOut" }}
         className="relative mb-5"
       >
         <div
-          className="absolute -inset-4 rounded-full blur-2xl opacity-35"
+          className="absolute -inset-5 rounded-full blur-2xl opacity-45"
           style={{
             background:
               "radial-gradient(circle, var(--xmas-accent) 0%, transparent 70%)",
@@ -62,96 +62,89 @@ export function CheckInScreen({
           aria-hidden="true"
         >
           <defs>
-            <radialGradient id="globeSky" cx="45%" cy="35%" r="65%">
-              <stop offset="0%" stopColor="#1E3A5F" />
-              <stop offset="60%" stopColor="#0F2922" />
-              <stop offset="100%" stopColor="#081511" />
+            <radialGradient id="decemberSky" cx="50%" cy="42%" r="65%">
+              <stop offset="0%" stopColor="#13382B" />
+              <stop offset="65%" stopColor="#0A1914" />
+              <stop offset="100%" stopColor="#06100C" />
             </radialGradient>
-            <linearGradient id="goldRim" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#FDE68A" />
-              <stop offset="50%" stopColor="#F59E0B" />
+            <linearGradient id="starGold" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#FEF08A" />
+              <stop offset="48%" stopColor="#F59E0B" />
               <stop offset="100%" stopColor="#B45309" />
             </linearGradient>
           </defs>
 
-          {/* Outer Glass Globe */}
+          {/* Outer Medallion Frame */}
           <circle
             cx="90"
-            cy="78"
+            cy="90"
+            r="68"
+            fill="url(#decemberSky)"
+            stroke="url(#starGold)"
+            strokeWidth="3"
+          />
+          <circle
+            cx="90"
+            cy="90"
             r="60"
-            fill="url(#globeSky)"
-            stroke="url(#goldRim)"
-            strokeWidth="3.5"
-          />
-
-          {/* Stars inside globe */}
-          <circle cx="56" cy="48" r="1.5" fill="#FDE68A" opacity="0.9" />
-          <circle cx="118" cy="44" r="1.8" fill="#FFFBEB" opacity="0.85" />
-          <circle cx="72" cy="36" r="1.2" fill="#FDE68A" opacity="0.7" />
-          <circle cx="130" cy="68" r="1.3" fill="#FFFBEB" opacity="0.75" />
-
-          {/* Snowy Ground */}
-          <path
-            d="M36 104 Q90 92 144 104 A60 60 0 0 1 36 104 Z"
-            fill="#F1F5F9"
-          />
-
-          {/* Little Pine Tree */}
-          <polygon points="62,70 48,96 76,96" fill="#15803D" />
-          <polygon points="62,56 51,78 73,78" fill="#16A34A" />
-          <circle cx="62" cy="54" r="2.8" fill="#FBBF24" />
-
-          {/* Cozy Cabin */}
-          <rect x="84" y="76" width="32" height="24" rx="2" fill="#7C2D12" />
-          <polygon points="80,78 100,60 120,78" fill="#DC2626" />
-          <polygon points="83,76 100,61 117,76" fill="#F8FAFC" opacity="0.85" />
-          <rect x="94" y="84" width="10" height="10" rx="1.5" fill="#FDE047" />
-          <rect x="108" y="61" width="5" height="9" fill="#475569" />
-
-          {/* Glass Highlight */}
-          <path
-            d="M46 58 A48 48 0 0 1 88 26"
-            stroke="rgba(255,255,255,0.45)"
-            strokeWidth="3.5"
-            strokeLinecap="round"
             fill="none"
+            stroke="rgba(253, 230, 138, 0.25)"
+            strokeWidth="1"
+            strokeDasharray="4 4"
           />
 
-          {/* Pedestal Base */}
-          <path
-            d="M48 134 H132 L140 154 H40 Z"
-            fill="#7F1D1D"
-            stroke="url(#goldRim)"
-            strokeWidth="2.5"
+          {/* Starry Sky Dots */}
+          <circle cx="52" cy="54" r="1.7" fill="#FEF08A" opacity="0.9" />
+          <circle cx="128" cy="56" r="1.6" fill="#FEF3C7" opacity="0.85" />
+          <circle cx="46" cy="96" r="1.4" fill="#FDE68A" opacity="0.7" />
+          <circle cx="134" cy="98" r="1.5" fill="#FFFBEB" opacity="0.75" />
+          <circle cx="64" cy="128" r="1.3" fill="#FDE68A" opacity="0.75" />
+          <circle cx="118" cy="126" r="1.6" fill="#FEF08A" opacity="0.8" />
+
+          {/* Radiant Star Halo */}
+          <circle
+            cx="90"
+            cy="84"
+            r="34"
+            fill="rgba(245, 158, 11, 0.16)"
+            className="animate-pulse"
           />
-          <rect
-            x="56"
-            y="139"
-            width="68"
-            height="10"
-            rx="3"
-            fill="url(#goldRim)"
+
+          {/* 8-Point Christmas Star Rays */}
+          <path
+            d="M90 30 L96 76 L142 84 L96 92 L90 144 L84 92 L38 84 L84 76 Z"
+            fill="url(#starGold)"
+            style={{
+              filter: "drop-shadow(0 0 12px rgba(251, 191, 36, 0.85))",
+            }}
+          />
+          <path
+            d="M66 60 L90 77 L114 60 L97 84 L114 108 L90 91 L66 108 L83 84 Z"
+            fill="#FEF08A"
             opacity="0.9"
           />
-          <text
-            x="90"
-            y="146.5"
-            textAnchor="middle"
-            fontSize="7"
-            fontWeight="700"
-            fill="#451A03"
-            letterSpacing="1.2"
-          >
-            NORTH POLE
-          </text>
+          <circle cx="90" cy="84" r="7" fill="#FFFBEB" />
+
+          {/* Draped Fairy Lights Garland at Bottom of Crest */}
+          <path
+            d="M42 122 Q90 146 138 122"
+            stroke="rgba(253, 230, 138, 0.5)"
+            strokeWidth="1.5"
+            fill="none"
+          />
+          <circle cx="56" cy="129" r="3" fill="#FDE047" />
+          <circle cx="72" cy="134" r="3" fill="#EF4444" />
+          <circle cx="90" cy="135" r="3.4" fill="#FBBF24" />
+          <circle cx="108" cy="134" r="3" fill="#10B981" />
+          <circle cx="124" cy="129" r="3" fill="#FDE047" />
         </svg>
       </motion.div>
 
-      {/* North Pole Ticket Card */}
+      {/* Festive Invite Card */}
       <div className="w-full rounded-3xl border border-amber-300/20 bg-white/[0.06] p-6 shadow-[0_24px_60px_rgba(0,0,0,0.45)] backdrop-blur-xl">
         <div className="mx-auto mb-3 inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-300">
           <Sparkles className="h-3 w-3" />
-          <span>Special Delivery</span>
+          <span>December Surprise</span>
         </div>
 
         <h1 className="font-serif text-3xl font-bold tracking-tight text-amber-50 sm:text-[34px]">
@@ -179,7 +172,7 @@ export function CheckInScreen({
               type="text"
               value={name}
               onChange={(e) => setDraftName(e.target.value)}
-              placeholder="e.g. Sarah, Alex, Mia..."
+              placeholder="e.g. Zuni, Sneha, Mikayeel..."
               maxLength={40}
               autoComplete="given-name"
               className="w-full rounded-2xl border border-white/15 bg-black/35 px-4 py-3.5 text-base font-medium text-white placeholder:text-slate-400/70 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/30 transition"

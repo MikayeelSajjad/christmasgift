@@ -66,7 +66,7 @@ export default function AdminPage() {
       <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-[#07120E] text-amber-100">
         <div className="h-9 w-9 animate-spin rounded-full border-2 border-amber-400/30 border-t-amber-400" />
         <p className="mt-3 text-sm text-amber-200/80">
-          Checking North Pole session...
+          Checking admin session...
         </p>
       </div>
     );

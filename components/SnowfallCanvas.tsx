@@ -2,14 +2,16 @@
 
 import { useEffect, useRef } from "react";
 
-interface Snowflake {
+interface StarParticle {
   x: number;
   y: number;
-  radius: number;
+  size: number;
   speedY: number;
   speedX: number;
   opacity: number;
   phase: number;
+  isStar: boolean;
+  warm: boolean;
 }
 
 interface SnowfallCanvasProps {
@@ -31,7 +33,7 @@ export function SnowfallCanvas({ intensity = 55 }: SnowfallCanvasProps) {
       return;
     }
 
-    const flakeCount = Math.round(14 + (clamped / 100) * 68);
+    const particleCount = Math.round(16 + (clamped / 100) * 60);
     let animationId = 0;
     let width = 0;
     let height = 0;
@@ -51,36 +53,71 @@ export function SnowfallCanvas({ intensity = 55 }: SnowfallCanvasProps) {
     resize();
     window.addEventListener("resize", resize);
 
-    const flakes: Snowflake[] = Array.from({ length: flakeCount }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      radius: 1 + Math.random() * 2.6,
-      speedY: 0.45 + Math.random() * (0.85 + (clamped / 100) * 0.8),
-      speedX: (Math.random() - 0.5) * 0.35,
-      opacity: 0.25 + Math.random() * 0.6,
-      phase: Math.random() * Math.PI * 2,
-    }));
+    const particles: StarParticle[] = Array.from(
+      { length: particleCount },
+      (_, idx) => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        size: 1.1 + Math.random() * 2.4,
+        speedY: 0.28 + Math.random() * (0.55 + (clamped / 100) * 0.5),
+        speedX: (Math.random() - 0.5) * 0.22,
+        opacity: 0.3 + Math.random() * 0.6,
+        phase: Math.random() * Math.PI * 2,
+        isStar: idx % 4 === 0,
+        warm: idx % 3 !== 0,
+      })
+    );
 
     let tick = 0;
+    const drawFourPointStar = (
+      x: number,
+      y: number,
+      r: number,
+      alpha: number
+    ) => {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 1.9);
+      ctx.quadraticCurveTo(0, 0, r * 1.9, 0);
+      ctx.quadraticCurveTo(0, 0, 0, r * 1.9);
+      ctx.quadraticCurveTo(0, 0, -r * 1.9, 0);
+      ctx.quadraticCurveTo(0, 0, 0, -r * 1.9);
+      ctx.fillStyle = `rgba(253, 224, 71, ${alpha})`;
+      ctx.fill();
+      ctx.restore();
+    };
+
     const render = () => {
-      tick += 0.015;
+      tick += 0.018;
       ctx.clearRect(0, 0, width, height);
 
-      for (const flake of flakes) {
-        flake.y += flake.speedY;
-        flake.x += flake.speedX + Math.sin(tick + flake.phase) * 0.25;
+      for (const p of particles) {
+        p.y += p.speedY;
+        p.x += p.speedX + Math.sin(tick + p.phase) * 0.2;
 
-        if (flake.y > height + 6) {
-          flake.y = -6;
-          flake.x = Math.random() * width;
+        if (p.y > height + 8) {
+          p.y = -8;
+          p.x = Math.random() * width;
         }
-        if (flake.x > width + 6) flake.x = -6;
-        if (flake.x < -6) flake.x = width + 6;
+        if (p.x > width + 8) p.x = -8;
+        if (p.x < -8) p.x = width + 8;
 
-        ctx.beginPath();
-        ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 252, 244, ${flake.opacity})`;
-        ctx.fill();
+        const twinkleAlpha = Math.max(
+          0.15,
+          Math.min(0.95, p.opacity * (0.7 + 0.3 * Math.sin(tick * 2 + p.phase)))
+        );
+
+        if (p.isStar) {
+          drawFourPointStar(p.x, p.y, p.size * 1.25, twinkleAlpha);
+        } else {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fillStyle = p.warm
+            ? `rgba(253, 230, 138, ${twinkleAlpha})`
+            : `rgba(255, 250, 240, ${twinkleAlpha * 0.85})`;
+          ctx.fill();
+        }
       }
 
       animationId = requestAnimationFrame(render);

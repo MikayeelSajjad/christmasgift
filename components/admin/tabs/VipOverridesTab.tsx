@@ -106,7 +106,7 @@ export function VipOverridesTab({ overrides, onChange }: VipOverridesTabProps) {
               />
 
               <MediaUploadField
-                label="Custom Frost Window Photo (URL or Upload)"
+                label="Custom Fog Window Photo (URL or Upload)"
                 value={vip.customImageUrl}
                 onChange={(v) => updateVip(idx, { customImageUrl: v })}
                 accept="image/*"
@@ -114,12 +114,12 @@ export function VipOverridesTab({ overrides, onChange }: VipOverridesTabProps) {
               />
 
               <AdminTextArea
-                label="Custom Nice List Note"
+                label="Custom Star Check Note"
                 value={vip.customNote}
                 onChange={(v) => updateVip(idx, { customNote: v })}
                 rows={2}
                 supportsName
-                placeholder="Leave blank to use default Nice List note"
+                placeholder="Leave blank to use default Christmas Spirit note"
               />
 
               <AdminTextArea

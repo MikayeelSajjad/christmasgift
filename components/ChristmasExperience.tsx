@@ -148,7 +148,7 @@ export function ChristmasExperience({
       <main
         className="relative flex min-h-[100dvh] w-full max-w-[430px] flex-col overflow-hidden shadow-[0_0_80px_rgba(0,0,0,0.8)] sm:border-x sm:border-white/10"
         style={{
-          background: `radial-gradient(circle at 50% 0%, rgba(245,158,11,0.14) 0%, transparent 45%), linear-gradient(180deg, var(--xmas-primary) 0%, #07110d 100%)`,
+          background: `radial-gradient(circle at 50% 0%, rgba(245,158,11,0.16) 0%, transparent 45%), linear-gradient(180deg, var(--xmas-primary) 0%, #0D1F18 55%, #07120E 100%)`,
         }}
       >
         <SnowfallCanvas intensity={config.general.snowIntensity} />

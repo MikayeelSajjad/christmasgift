@@ -56,8 +56,8 @@ export function TreeFrostTab({
       </SectionCard>
 
       <SectionCard
-        title="Screen 4 • Frosted Glass Window"
-        description="Visitors wipe away the frost to reveal your photo (or the built-in winter fireplace illustration)."
+        title="Screen 4 • December Winter Fog Window"
+        description="Visitors wipe away the misty fog to reveal your photo (or the built-in December night with Christmas star, cake & chai)."
       >
         <AdminTextInput
           label="Window Heading"
@@ -80,7 +80,7 @@ export function TreeFrostTab({
             onChangeFrostWindow({ ...frostWindow, revealImageUrl: v })
           }
           accept="image/*"
-          hint="Uploaded images are automatically compressed client-side via <canvas> to WebP/JPEG. Leave empty for the built-in animated fireplace."
+          hint="Uploaded images are automatically compressed client-side via <canvas> to WebP/JPEG. Leave empty for the built-in Pakistani December night scene."
         />
         <AdminTextInput
           label="Caption Below Window"

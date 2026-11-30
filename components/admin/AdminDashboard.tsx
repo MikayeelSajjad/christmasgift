@@ -55,10 +55,10 @@ const TABS: Array<{
   icon: typeof Palette;
 }> = [
   { id: "general", label: "General & Theme", icon: Palette },
-  { id: "checkin", label: "Check-In & Nice List", icon: Sparkles },
-  { id: "tree", label: "Tree & Frosty Window", icon: Trees },
-  { id: "letter", label: "Stocking Wishes & Letter", icon: Mail },
-  { id: "vip", label: "VIP People Overrides", icon: Users },
+  { id: "checkin", label: "Check-In & Star Check", icon: Sparkles },
+  { id: "tree", label: "Tree & Fog Window", icon: Trees },
+  { id: "letter", label: "Wishes & Letter", icon: Mail },
+  { id: "vip", label: "VIP People", icon: Users },
   { id: "finale", label: "Finale & Security", icon: Gift },
   { id: "replies", label: "Replies", icon: Inbox },
 ];

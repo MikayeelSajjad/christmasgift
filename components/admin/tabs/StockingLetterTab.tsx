@@ -62,8 +62,8 @@ export function StockingLetterTab({
       <NameTokenBanner />
 
       <SectionCard
-        title="Screen 5 • Stocking Wishes"
-        description="Manage the floating holiday wish pills displayed around the stocking."
+        title="Screen 5 • Christmas Wishes & Wreath"
+        description="Manage the floating holiday wish pills displayed beneath the golden Christmas star wreath."
         rightSlot={
           <button
             type="button"
@@ -76,7 +76,7 @@ export function StockingLetterTab({
         }
       >
         <AdminTextInput
-          label="Stocking Screen Heading"
+          label="Wishes Screen Heading"
           value={stocking.heading}
           onChange={(v) => onChangeStocking({ ...stocking, heading: v })}
           supportsName

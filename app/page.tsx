@@ -44,10 +44,10 @@ async function ChristmasDataGate({ searchParams }: HomePageProps) {
 function ChristmasLoadingShell() {
   return (
     <div className="flex min-h-[100dvh] w-full justify-center bg-[#060f0c]">
-      <div className="flex min-h-[100dvh] w-full max-w-[430px] flex-col items-center justify-center bg-[#0B1914] px-6 text-center">
+      <div className="flex min-h-[100dvh] w-full max-w-[430px] flex-col items-center justify-center bg-[#0A1914] px-6 text-center">
         <div className="h-10 w-10 animate-spin rounded-full border-2 border-amber-400/30 border-t-amber-400" />
         <p className="mt-4 font-serif text-lg text-amber-100/80">
-          Preparing North Pole Express...
+          Lighting the Christmas stars...
         </p>
       </div>
     </div>

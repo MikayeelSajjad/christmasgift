@@ -24,16 +24,16 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "North Pole Express • Christmas Surprise",
+  title: "Merry Christmas ✨ • Festive Surprise",
   description:
-    "An interactive personalized Christmas experience crafted with festive warmth and holiday magic.",
+    "A warm, personalized Merry Christmas experience filled with starlight, fairy lights, and holiday blessings.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
-  themeColor: "#0B1914",
+  themeColor: "#0A1914",
 };
 
 export default function RootLayout({

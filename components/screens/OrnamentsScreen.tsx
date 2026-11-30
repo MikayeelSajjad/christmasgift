@@ -261,7 +261,7 @@ export function OrnamentsScreen({
         >
           {allLit ? (
             <>
-              <span>Peek Through the Frost</span>
+              <span>Wipe the Winter Fog</span>
               <ArrowRight className="h-4 w-4" />
             </>
           ) : (
