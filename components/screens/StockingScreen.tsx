@@ -8,12 +8,14 @@ import type { StockingConfig } from "@/lib/types";
 interface StockingScreenProps {
   config: StockingConfig;
   visitorName: string;
+  senderName: string;
   onNext: () => void;
 }
 
 export function StockingScreen({
   config,
   visitorName,
+  senderName,
   onNext,
 }: StockingScreenProps) {
   return (
@@ -26,7 +28,7 @@ export function StockingScreen({
     >
       <div className="w-full">
         <h2 className="font-serif text-2xl font-bold text-amber-50 sm:text-[27px]">
-          {personalize(config.heading, visitorName)}
+          {personalize(config.heading, visitorName, senderName)}
         </h2>
 
         {/* Cozy Fireplace Stocking Illustration */}
@@ -113,7 +115,7 @@ export function StockingScreen({
               <Sparkles className="h-3.5 w-3.5" />
             </span>
             <p className="text-sm font-medium leading-snug text-amber-50/95">
-              {personalize(wish.text, visitorName)}
+              {personalize(wish.text, visitorName, senderName)}
             </p>
           </motion.div>
         ))}

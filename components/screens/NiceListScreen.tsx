@@ -10,6 +10,7 @@ import type { NiceListConfig } from "@/lib/types";
 interface NiceListScreenProps {
   config: NiceListConfig;
   visitorName: string;
+  senderName: string;
   onNext: () => void;
 }
 
@@ -18,6 +19,7 @@ const HOLD_DURATION_MS = 1150;
 export function NiceListScreen({
   config,
   visitorName,
+  senderName,
   onNext,
 }: NiceListScreenProps) {
   const [scanning, setScanning] = useState(false);
@@ -112,7 +114,7 @@ export function NiceListScreen({
             </span>
 
             <h2 className="font-serif text-2xl font-bold leading-snug text-amber-50 sm:text-[28px]">
-              {personalize(config.heading, visitorName)}
+              {personalize(config.heading, visitorName, senderName)}
             </h2>
 
             <p className="mt-2 text-sm text-slate-300/80">{hintText}</p>
@@ -209,7 +211,7 @@ export function NiceListScreen({
               </div>
 
               <div className="text-[11px] font-bold uppercase tracking-[0.24em] text-amber-300">
-                {personalize(config.badgeTitle, visitorName)}
+                {personalize(config.badgeTitle, visitorName, senderName)}
               </div>
 
               <h3 className="mt-2 font-serif text-3xl font-bold text-white">
@@ -217,13 +219,13 @@ export function NiceListScreen({
               </h3>
 
               <div className="mx-auto mt-3 inline-block rounded-full border border-emerald-300/35 bg-emerald-500/15 px-3.5 py-1 text-xs font-semibold tracking-wider text-emerald-200">
-                {personalize(config.scoreText, visitorName)}
+                {personalize(config.scoreText, visitorName, senderName)}
               </div>
 
               <div className="my-5 h-px w-full bg-gradient-to-r from-transparent via-amber-300/40 to-transparent" />
 
               <p className="font-handwriting text-2xl leading-snug text-amber-100">
-                {personalize(config.note, visitorName)}
+                {personalize(config.note, visitorName, senderName)}
               </p>
 
               <div className="mt-5 flex items-center justify-between text-[11px] uppercase tracking-widest text-amber-200/65">

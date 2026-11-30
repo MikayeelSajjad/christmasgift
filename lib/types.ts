@@ -13,12 +13,22 @@ export interface VipOverride {
 
 export interface GeneralConfig {
   siteTitle: string;
+  defaultSender: string;
+  allowedSenders: string[];
   primaryColor: string;
   accentColor: string;
   crimsonColor: string;
   bgMusicUrl: string;
   showMusicToggle: boolean;
   snowIntensity: number;
+}
+
+export interface VisitorReply {
+  id: number;
+  visitorName: string;
+  senderName: string;
+  message: string;
+  createdAt: string;
 }
 
 export interface CheckInConfig {

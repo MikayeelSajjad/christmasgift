@@ -3,7 +3,7 @@ import {
   DEFAULT_CHRISTMAS_CONFIG,
   mergeWithDefaultConfig,
 } from "./defaultConfig";
-import type { ChristmasConfig } from "./types";
+import type { ChristmasConfig, VisitorReply } from "./types";
 
 let clientInstance: Client | null = null;
 let initPromise: Promise<void> | null = null;
@@ -38,6 +38,16 @@ async function initializeDatabase(): Promise<void> {
       id INTEGER PRIMARY KEY CHECK (id = 1),
       password_hash TEXT,
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    )
+  `);
+
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS replies (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      visitor_name TEXT NOT NULL,
+      sender_name TEXT NOT NULL,
+      message TEXT NOT NULL,
+      created_at TEXT NOT NULL
     )
   `);
 
@@ -144,4 +154,69 @@ export async function setAdminPasswordHash(hash: string): Promise<void> {
     `,
     args: [hash],
   });
+}
+
+/**
+ * Inserts a visitor reply into the replies table.
+ */
+export async function createReply(
+  visitorName: string,
+  senderName: string,
+  message: string
+): Promise<VisitorReply> {
+  const db = await ensureDb();
+  const createdAt = new Date().toISOString();
+
+  const result = await db.execute({
+    sql: `
+      INSERT INTO replies (visitor_name, sender_name, message, created_at)
+      VALUES (?, ?, ?, ?)
+    `,
+    args: [visitorName, senderName, message, createdAt],
+  });
+
+  return {
+    id: Number(result.lastInsertRowid ?? 0),
+    visitorName,
+    senderName,
+    message,
+    createdAt,
+  };
+}
+
+/**
+ * Fetches all visitor replies ordered newest-first.
+ */
+export async function getReplies(): Promise<VisitorReply[]> {
+  const db = await ensureDb();
+  const result = await db.execute(
+    `SELECT id, visitor_name, sender_name, message, created_at FROM replies ORDER BY id DESC`
+  );
+
+  return result.rows.map((row) => ({
+    id: Number(row.id),
+    visitorName: String(row.visitor_name ?? ""),
+    senderName: String(row.sender_name ?? ""),
+    message: String(row.message ?? ""),
+    createdAt: String(row.created_at ?? ""),
+  }));
+}
+
+/**
+ * Deletes a single reply by its ID.
+ */
+export async function deleteReplyById(id: number): Promise<void> {
+  const db = await ensureDb();
+  await db.execute({
+    sql: `DELETE FROM replies WHERE id = ?`,
+    args: [id],
+  });
+}
+
+/**
+ * Clears all replies from the database.
+ */
+export async function deleteAllReplies(): Promise<void> {
+  const db = await ensureDb();
+  await db.execute(`DELETE FROM replies`);
 }

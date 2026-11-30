@@ -3,16 +3,42 @@ import { Suspense } from "react";
 import { ChristmasExperience } from "@/components/ChristmasExperience";
 import { getConfig } from "@/lib/db";
 import { DEFAULT_CHRISTMAS_CONFIG } from "@/lib/defaultConfig";
+import { resolveAllowedSender } from "@/lib/personalize";
 
-async function ChristmasDataGate() {
+interface HomePageProps {
+  searchParams: Promise<{ from?: string | string[] }>;
+}
+
+function extractFromParam(raw: string | string[] | undefined): string {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  if (typeof value !== "string") return "";
+  return value.trim().slice(0, 30);
+}
+
+async function ChristmasDataGate({ searchParams }: HomePageProps) {
   await connection();
+  const resolvedParams = await searchParams;
+  const rawFrom = extractFromParam(resolvedParams?.from);
+
   let config = DEFAULT_CHRISTMAS_CONFIG;
   try {
     config = await getConfig();
   } catch (error) {
     console.error("Failed to fetch initial Christmas config:", error);
   }
-  return <ChristmasExperience initialConfig={config} />;
+
+  const resolvedSender = resolveAllowedSender(
+    rawFrom,
+    config.general.allowedSenders,
+    config.general.defaultSender || "Santa"
+  );
+
+  return (
+    <ChristmasExperience
+      initialConfig={config}
+      initialResolvedSender={resolvedSender}
+    />
+  );
 }
 
 function ChristmasLoadingShell() {
@@ -28,10 +54,10 @@ function ChristmasLoadingShell() {
   );
 }
 
-export default function HomePage() {
+export default function HomePage({ searchParams }: HomePageProps) {
   return (
     <Suspense fallback={<ChristmasLoadingShell />}>
-      <ChristmasDataGate />
+      <ChristmasDataGate searchParams={searchParams} />
     </Suspense>
   );
 }

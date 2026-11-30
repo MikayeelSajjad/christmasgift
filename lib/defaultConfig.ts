@@ -3,6 +3,8 @@ import type { ChristmasConfig } from "./types";
 export const DEFAULT_CHRISTMAS_CONFIG: ChristmasConfig = {
   general: {
     siteTitle: "North Pole Express • Christmas Surprise",
+    defaultSender: "Santa",
+    allowedSenders: ["Mikayeel", "Zuni", "Sneha", "Zuii"],
     primaryColor: "#0B1914",
     accentColor: "#F59E0B",
     crimsonColor: "#DC2626",
@@ -51,7 +53,7 @@ export const DEFAULT_CHRISTMAS_CONFIG: ChristmasConfig = {
       "Thank you for bringing warmth, kindness, and unforgettable moments into this year. You truly make every season brighter just by being you.",
       "May your holidays be wrapped in comfort, filled with laughter, and overflowing with everything that makes your heart smile, {name}.",
     ].join("\n\n"),
-    signature: "Warmly, Mikayeel 🎄",
+    signature: "Warmly, {sender} 🎄",
     typingSpeed: 28,
   },
   finale: {
@@ -87,7 +89,15 @@ export function mergeWithDefaultConfig(
   ];
 
   return {
-    general: { ...DEFAULT_CHRISTMAS_CONFIG.general, ...(raw.general ?? {}) },
+    general: {
+      ...DEFAULT_CHRISTMAS_CONFIG.general,
+      ...(raw.general ?? {}),
+      allowedSenders: Array.isArray(raw.general?.allowedSenders)
+        ? raw.general.allowedSenders
+            .map((s) => (typeof s === "string" ? s.trim() : ""))
+            .filter(Boolean)
+        : [...DEFAULT_CHRISTMAS_CONFIG.general.allowedSenders],
+    },
     checkIn: { ...DEFAULT_CHRISTMAS_CONFIG.checkIn, ...(raw.checkIn ?? {}) },
     niceList: { ...DEFAULT_CHRISTMAS_CONFIG.niceList, ...(raw.niceList ?? {}) },
     ornaments: {

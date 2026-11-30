@@ -8,7 +8,7 @@ import {
 } from "@/lib/imageCompress";
 
 export function NameTokenBanner({
-  text = "{name} automatically personalizes to each visitor's entered name",
+  text = "{name} and {sender} automatically personalize to each visitor & sender",
 }: {
   text?: string;
 }) {
@@ -73,7 +73,7 @@ export function FieldWrapper({
         </label>
         {supportsName && (
           <span className="rounded-md border border-amber-400/25 bg-amber-400/10 px-1.5 py-0.5 font-mono text-[10px] text-amber-300">
-            supports {"{name}"}
+            supports {"{name}"} / {"{sender}"}
           </span>
         )}
       </div>

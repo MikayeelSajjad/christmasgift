@@ -9,12 +9,14 @@ import type { LetterConfig } from "@/lib/types";
 interface ChristmasLetterScreenProps {
   config: LetterConfig;
   visitorName: string;
+  senderName: string;
   onNext: () => void;
 }
 
 export function ChristmasLetterScreen({
   config,
   visitorName,
+  senderName,
   onNext,
 }: ChristmasLetterScreenProps) {
   const [opened, setOpened] = useState(false);
@@ -22,16 +24,16 @@ export function ChristmasLetterScreen({
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
   const personalizedGreeting = useMemo(
-    () => personalize(config.greeting, visitorName),
-    [config.greeting, visitorName]
+    () => personalize(config.greeting, visitorName, senderName),
+    [config.greeting, visitorName, senderName]
   );
   const personalizedBody = useMemo(
-    () => personalize(config.body, visitorName),
-    [config.body, visitorName]
+    () => personalize(config.body, visitorName, senderName),
+    [config.body, visitorName, senderName]
   );
   const personalizedSignature = useMemo(
-    () => personalize(config.signature, visitorName),
-    [config.signature, visitorName]
+    () => personalize(config.signature, visitorName, senderName),
+    [config.signature, visitorName, senderName]
   );
 
   const typingDone = opened && charCount >= personalizedBody.length;
@@ -71,7 +73,7 @@ export function ChristmasLetterScreen({
       className="flex flex-1 flex-col items-center justify-center px-5 py-4 text-center"
     >
       <h2 className="mb-4 font-serif text-2xl font-bold text-amber-50 sm:text-[27px]">
-        {personalize(config.heading, visitorName)}
+        {personalize(config.heading, visitorName, senderName)}
       </h2>
 
       <AnimatePresence mode="wait">
@@ -152,7 +154,7 @@ export function ChristmasLetterScreen({
 
                 <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-black/30 px-3.5 py-1 text-xs font-medium text-amber-100/90 backdrop-blur-sm">
                   <MailOpen className="h-3.5 w-3.5 text-amber-300" />
-                  {personalize(config.tapHint, visitorName)}
+                  {personalize(config.tapHint, visitorName, senderName)}
                 </span>
               </div>
             </motion.button>

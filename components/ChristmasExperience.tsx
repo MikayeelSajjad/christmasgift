@@ -19,56 +19,77 @@ import { FrostWindowScreen } from "@/components/screens/FrostWindowScreen";
 import { NiceListScreen } from "@/components/screens/NiceListScreen";
 import { OrnamentsScreen } from "@/components/screens/OrnamentsScreen";
 import { StockingScreen } from "@/components/screens/StockingScreen";
-import { applyVipOverrides } from "@/lib/personalize";
+import { applyVisitorAndSenderOverrides } from "@/lib/personalize";
 import type { ChristmasConfig } from "@/lib/types";
 
 const VISITOR_NAME_KEY = "xmas_visitor_name";
+const SENDER_NAME_KEY = "xmas_sender_name";
 
-function subscribeToVisitorName(callback: () => void) {
-  window.addEventListener("storage", callback);
-  window.addEventListener("xmas-name-change", callback);
-  return () => {
-    window.removeEventListener("storage", callback);
-    window.removeEventListener("xmas-name-change", callback);
+function createSessionStore(storageKey: string, eventName: string) {
+  return {
+    subscribe(callback: () => void) {
+      window.addEventListener("storage", callback);
+      window.addEventListener(eventName, callback);
+      return () => {
+        window.removeEventListener("storage", callback);
+        window.removeEventListener(eventName, callback);
+      };
+    },
+    getSnapshot(): string {
+      try {
+        return sessionStorage.getItem(storageKey)?.trim() ?? "";
+      } catch {
+        return "";
+      }
+    },
+    getServerSnapshot(): string {
+      return "";
+    },
   };
 }
 
-function getVisitorNameSnapshot(): string {
-  try {
-    return sessionStorage.getItem(VISITOR_NAME_KEY)?.trim() ?? "";
-  } catch {
-    return "";
-  }
-}
-
-function getVisitorNameServerSnapshot(): string {
-  return "";
-}
+const visitorStore = createSessionStore(VISITOR_NAME_KEY, "xmas-name-change");
 
 interface ChristmasExperienceProps {
   initialConfig: ChristmasConfig;
+  initialResolvedSender: string;
 }
 
 export function ChristmasExperience({
   initialConfig,
+  initialResolvedSender,
 }: ChristmasExperienceProps) {
   const [baseConfig] = useState<ChristmasConfig>(initialConfig);
   const [step, setStep] = useState<number>(1);
   const [sessionId, setSessionId] = useState<number>(0);
 
   const visitorName = useSyncExternalStore(
-    subscribeToVisitorName,
-    getVisitorNameSnapshot,
-    getVisitorNameServerSnapshot
+    visitorStore.subscribe,
+    visitorStore.getSnapshot,
+    visitorStore.getServerSnapshot
   );
+
+  // Always sync resolved sender (including "Santa" fallback on bare/invalid URL)
+  // to sessionStorage so a stale prior sender never stays stuck.
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(SENDER_NAME_KEY, initialResolvedSender);
+      window.dispatchEvent(new Event("xmas-sender-change"));
+    } catch {
+      // ignore storage errors
+    }
+  }, [initialResolvedSender]);
+
+  const activeSender = initialResolvedSender;
 
   useEffect(() => {
     document.title = baseConfig.general.siteTitle;
   }, [baseConfig.general.siteTitle]);
 
   const { config } = useMemo(
-    () => applyVipOverrides(baseConfig, visitorName),
-    [baseConfig, visitorName]
+    () =>
+      applyVisitorAndSenderOverrides(baseConfig, visitorName, activeSender),
+    [baseConfig, visitorName, activeSender]
   );
 
   const handleCheckIn = (name: string) => {
@@ -184,6 +205,7 @@ export function ChristmasExperience({
                 key={`step-1-${sessionId}`}
                 config={config.checkIn}
                 initialName={visitorName}
+                senderName={activeSender}
                 onSubmitName={handleCheckIn}
               />
             )}
@@ -192,6 +214,7 @@ export function ChristmasExperience({
                 key={`step-2-${sessionId}`}
                 config={config.niceList}
                 visitorName={visitorName}
+                senderName={activeSender}
                 onNext={() => setStep(3)}
               />
             )}
@@ -200,6 +223,7 @@ export function ChristmasExperience({
                 key={`step-3-${sessionId}`}
                 config={config.ornaments}
                 visitorName={visitorName}
+                senderName={activeSender}
                 onNext={() => setStep(4)}
               />
             )}
@@ -208,6 +232,7 @@ export function ChristmasExperience({
                 key={`step-4-${sessionId}`}
                 config={config.frostWindow}
                 visitorName={visitorName}
+                senderName={activeSender}
                 onNext={() => setStep(5)}
               />
             )}
@@ -216,6 +241,7 @@ export function ChristmasExperience({
                 key={`step-5-${sessionId}`}
                 config={config.stocking}
                 visitorName={visitorName}
+                senderName={activeSender}
                 onNext={() => setStep(6)}
               />
             )}
@@ -224,6 +250,7 @@ export function ChristmasExperience({
                 key={`step-6-${sessionId}`}
                 config={config.letter}
                 visitorName={visitorName}
+                senderName={activeSender}
                 onNext={() => setStep(7)}
               />
             )}
@@ -232,6 +259,7 @@ export function ChristmasExperience({
                 key={`step-7-${sessionId}`}
                 config={config.finale}
                 visitorName={visitorName}
+                senderName={activeSender}
                 onReplay={handleReplay}
                 onResetName={handleResetName}
               />

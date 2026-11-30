@@ -9,12 +9,14 @@ import type { CheckInConfig } from "@/lib/types";
 interface CheckInScreenProps {
   config: CheckInConfig;
   initialName: string;
+  senderName: string;
   onSubmitName: (name: string) => void;
 }
 
 export function CheckInScreen({
   config,
   initialName,
+  senderName,
   onSubmitName,
 }: CheckInScreenProps) {
   const [draftName, setDraftName] = useState<string | null>(null);
@@ -153,11 +155,11 @@ export function CheckInScreen({
         </div>
 
         <h1 className="font-serif text-3xl font-bold tracking-tight text-amber-50 sm:text-[34px]">
-          {personalize(config.heading, name)}
+          {personalize(config.heading, name, senderName)}
         </h1>
 
         <p className="mt-2.5 text-sm leading-relaxed text-slate-200/80">
-          {personalize(config.subtitle, name)}
+          {personalize(config.subtitle, name, senderName)}
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">

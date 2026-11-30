@@ -9,6 +9,7 @@ import type { FrostWindowConfig } from "@/lib/types";
 interface FrostWindowScreenProps {
   config: FrostWindowConfig;
   visitorName: string;
+  senderName: string;
   onNext: () => void;
 }
 
@@ -121,6 +122,7 @@ function CozyFireplaceSvg() {
 export function FrostWindowScreen({
   config,
   visitorName,
+  senderName,
   onNext,
 }: FrostWindowScreenProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -245,12 +247,12 @@ export function FrostWindowScreen({
     >
       <div>
         <h2 className="font-serif text-2xl font-bold text-amber-50 sm:text-[27px]">
-          {personalize(config.heading, visitorName)}
+          {personalize(config.heading, visitorName, senderName)}
         </h2>
         <p className="mt-1 text-sm text-slate-300/85">
           {revealed
             ? "Warmth & cozy vibes revealed ✨"
-            : personalize(config.hint, visitorName)}
+            : personalize(config.hint, visitorName, senderName)}
         </p>
       </div>
 
@@ -265,7 +267,7 @@ export function FrostWindowScreen({
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={config.revealImageUrl.trim()}
-              alt={personalize(config.caption, visitorName)}
+              alt={personalize(config.caption, visitorName, senderName)}
               className="h-full w-full object-cover"
             />
           ) : (
@@ -315,7 +317,7 @@ export function FrostWindowScreen({
           animate={{ opacity: revealed ? 1 : 0.45 }}
           className="mt-3 font-handwriting text-2xl text-amber-200"
         >
-          {personalize(config.caption, visitorName)}
+          {personalize(config.caption, visitorName, senderName)}
         </motion.p>
       </div>
 

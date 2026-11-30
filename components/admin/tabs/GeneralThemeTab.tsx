@@ -1,5 +1,7 @@
 "use client";
 
+import { Check, Copy, Link2, Plus, ShieldCheck, X } from "lucide-react";
+import { useState, useSyncExternalStore, type FormEvent } from "react";
 import {
   AdminTextInput,
   ColorPickerField,
@@ -14,7 +16,20 @@ interface GeneralThemeTabProps {
   onChange: (next: GeneralConfig) => void;
 }
 
+const emptySubscribe = () => () => {};
+const getOriginSnapshot = () => window.location.origin;
+const getOriginServerSnapshot = () => "";
+
 export function GeneralThemeTab({ general, onChange }: GeneralThemeTabProps) {
+  const [newSender, setNewSender] = useState("");
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  const origin = useSyncExternalStore(
+    emptySubscribe,
+    getOriginSnapshot,
+    getOriginServerSnapshot
+  );
+
   const update = <K extends keyof GeneralConfig>(
     key: K,
     value: GeneralConfig[K]
@@ -22,18 +37,187 @@ export function GeneralThemeTab({ general, onChange }: GeneralThemeTabProps) {
     onChange({ ...general, [key]: value });
   };
 
+  const handleAddSender = (e: FormEvent) => {
+    e.preventDefault();
+    const trimmed = newSender.trim().slice(0, 30);
+    if (!trimmed) return;
+
+    const alreadyExists = general.allowedSenders.some(
+      (s) => s.toLowerCase() === trimmed.toLowerCase()
+    );
+    if (alreadyExists) {
+      setNewSender("");
+      return;
+    }
+
+    update("allowedSenders", [...general.allowedSenders, trimmed]);
+    setNewSender("");
+  };
+
+  const handleRemoveSender = (senderToRemove: string) => {
+    update(
+      "allowedSenders",
+      general.allowedSenders.filter((s) => s !== senderToRemove)
+    );
+  };
+
+  const handleCopyLink = async (key: string, url: string) => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedKey(key);
+      setTimeout(() => {
+        setCopiedKey((prev) => (prev === key ? null : prev));
+      }, 2000);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
+  const fallbackLabel = general.defaultSender.trim() || "Santa";
+  const baseLink = origin ? `${origin}/` : "/";
+
   return (
     <div className="space-y-6">
       <SectionCard
-        title="Site Identity & Theme Palette"
-        description="Customize the holiday color palette and browser page title."
+        title="Site Identity & Allowed Sender Whitelist"
+        description="Only approved senders work in ?from= links. Unknown or missing ?from= params fall back to Santa."
       >
-        <AdminTextInput
-          label="Site Title"
-          value={general.siteTitle}
-          onChange={(v) => update("siteTitle", v)}
-          placeholder="North Pole Express • Christmas Surprise"
-        />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <AdminTextInput
+            label="Site Title"
+            value={general.siteTitle}
+            onChange={(v) => update("siteTitle", v)}
+            placeholder="North Pole Express • Christmas Surprise"
+          />
+          <AdminTextInput
+            label="Default Fallback Sender"
+            value={general.defaultSender}
+            onChange={(v) => update("defaultSender", v)}
+            placeholder="Santa"
+            hint="Shown when visiting the bare URL or an unlisted ?from= name."
+          />
+        </div>
+
+        {/* Allowed Senders Manager & One-Click Copy Links */}
+        <div className="space-y-3 rounded-2xl border border-amber-300/25 bg-black/30 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="h-4 w-4 text-amber-300" />
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-amber-200">
+                Allowed Senders & Quick Share Links
+              </h4>
+            </div>
+            <span className="text-[11px] text-slate-400">
+              {general.allowedSenders.length} approved
+            </span>
+          </div>
+
+          <form onSubmit={handleAddSender} className="flex gap-2">
+            <input
+              type="text"
+              maxLength={30}
+              value={newSender}
+              onChange={(e) => setNewSender(e.target.value)}
+              placeholder="Add allowed sender (e.g. Ali)..."
+              className="flex-1 rounded-xl border border-white/15 bg-black/40 px-3.5 py-2 text-sm text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/35 bg-amber-500/20 px-3.5 py-2 text-xs font-semibold text-amber-200 transition hover:bg-amber-500/30"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>Add</span>
+            </button>
+          </form>
+
+          {/* Default Base Link Row */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-400/25 bg-emerald-950/35 px-3 py-2.5">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2">
+                <Link2 className="h-3.5 w-3.5 shrink-0 text-emerald-300" />
+                <span className="text-xs font-semibold text-emerald-100">
+                  Default Link ({fallbackLabel})
+                </span>
+              </div>
+              <p className="mt-0.5 truncate font-mono text-[11px] text-slate-300/80">
+                {baseLink}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleCopyLink("default", baseLink)}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-emerald-500/20 px-3 py-1.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/30"
+            >
+              {copiedKey === "default" ? (
+                <>
+                  <Check className="h-3.5 w-3.5" />
+                  <span>Copied</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" />
+                  <span>Copy Link</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          {/* Whitelisted Sender Link Rows */}
+          <div className="space-y-2">
+            {general.allowedSenders.map((sender) => {
+              const link = origin
+                ? `${origin}/?from=${encodeURIComponent(sender)}`
+                : `/?from=${encodeURIComponent(sender)}`;
+              const key = `sender-${sender}`;
+
+              return (
+                <div
+                  key={sender}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/40 px-3 py-2.5"
+                >
+                  <div className="min-w-0 flex-1">
+                    <span className="text-xs font-semibold text-amber-100">
+                      {sender}
+                    </span>
+                    <p className="mt-0.5 truncate font-mono text-[11px] text-slate-400">
+                      {link}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleCopyLink(key, link)}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500/20 px-3 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-500/30"
+                    >
+                      {copiedKey === key ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-emerald-300" />
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" />
+                          <span>Copy Link</span>
+                        </>
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveSender(sender)}
+                      title={`Remove ${sender} from allowed senders`}
+                      aria-label={`Remove ${sender}`}
+                      className="rounded-lg border border-red-400/25 bg-red-500/10 p-1.5 text-red-300 transition hover:bg-red-500/20"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
 
         <div className="grid gap-4 sm:grid-cols-3">
           <ColorPickerField

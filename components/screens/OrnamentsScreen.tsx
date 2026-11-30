@@ -10,6 +10,7 @@ import type { OrnamentsConfig } from "@/lib/types";
 interface OrnamentsScreenProps {
   config: OrnamentsConfig;
   visitorName: string;
+  senderName: string;
   onNext: () => void;
 }
 
@@ -23,6 +24,7 @@ const ORNAMENT_SPOTS = [
 export function OrnamentsScreen({
   config,
   visitorName,
+  senderName,
   onNext,
 }: OrnamentsScreenProps) {
   const [litIndices, setLitIndices] = useState<number[]>([]);
@@ -54,7 +56,7 @@ export function OrnamentsScreen({
     >
       <div>
         <h2 className="font-serif text-2xl font-bold text-amber-50 sm:text-[27px]">
-          {personalize(config.heading, visitorName)}
+          {personalize(config.heading, visitorName, senderName)}
         </h2>
         <p className="mt-1 text-xs font-medium uppercase tracking-widest text-amber-200/75">
           {allLit
@@ -225,7 +227,7 @@ export function OrnamentsScreen({
         <div className="flex flex-wrap items-center justify-center gap-2 min-h-[44px]">
           {config.words.map((word, idx) => {
             const isLit = litIndices.includes(idx);
-            const personalizedWord = personalize(word, visitorName);
+            const personalizedWord = personalize(word, visitorName, senderName);
             return (
               <AnimatePresence key={idx}>
                 {isLit ? (

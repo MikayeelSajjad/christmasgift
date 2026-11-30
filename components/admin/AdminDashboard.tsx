@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   ExternalLink,
   Gift,
+  Inbox,
   LogOut,
   Mail,
   Palette,
@@ -19,11 +20,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { CheckInNiceListTab } from "@/components/admin/tabs/CheckInNiceListTab";
 import { FinaleSecurityTab } from "@/components/admin/tabs/FinaleSecurityTab";
 import { GeneralThemeTab } from "@/components/admin/tabs/GeneralThemeTab";
+import { RepliesTab } from "@/components/admin/tabs/RepliesTab";
 import { StockingLetterTab } from "@/components/admin/tabs/StockingLetterTab";
 import { TreeFrostTab } from "@/components/admin/tabs/TreeFrostTab";
 import { VipOverridesTab } from "@/components/admin/tabs/VipOverridesTab";
 import { DEFAULT_CHRISTMAS_CONFIG } from "@/lib/defaultConfig";
-import type { ChristmasConfig } from "@/lib/types";
+import type { ChristmasConfig, VisitorReply } from "@/lib/types";
 
 type AdminTabId =
   | "general"
@@ -31,7 +33,8 @@ type AdminTabId =
   | "tree"
   | "letter"
   | "vip"
-  | "finale";
+  | "finale"
+  | "replies";
 
 interface ToastState {
   id: number;
@@ -57,6 +60,7 @@ const TABS: Array<{
   { id: "letter", label: "Stocking Wishes & Letter", icon: Mail },
   { id: "vip", label: "VIP People Overrides", icon: Users },
   { id: "finale", label: "Finale & Security", icon: Gift },
+  { id: "replies", label: "Replies", icon: Inbox },
 ];
 
 export function AdminDashboard({
@@ -74,6 +78,8 @@ export function AdminDashboard({
   const [resetting, setResetting] = useState(false);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [activeTab, setActiveTab] = useState<AdminTabId>("general");
+  const [replies, setReplies] = useState<VisitorReply[]>([]);
+  const [loadingReplies, setLoadingReplies] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -96,12 +102,27 @@ export function AdminDashboard({
     let cancelled = false;
     const load = async () => {
       try {
-        const res = await fetch("/api/config", { cache: "no-store" });
-        if (!res.ok) throw new Error("Failed to load config");
-        const data = (await res.json()) as { config?: ChristmasConfig };
-        if (!cancelled && data.config) {
-          setConfig(data.config);
-          setSavedSnapshot(JSON.stringify(data.config));
+        const [configRes, repliesRes] = await Promise.all([
+          fetch("/api/config", { cache: "no-store" }),
+          fetch("/api/replies", { cache: "no-store" }),
+        ]);
+
+        if (!configRes.ok) throw new Error("Failed to load config");
+        const configData = (await configRes.json()) as {
+          config?: ChristmasConfig;
+        };
+        if (!cancelled && configData.config) {
+          setConfig(configData.config);
+          setSavedSnapshot(JSON.stringify(configData.config));
+        }
+
+        if (!cancelled && repliesRes.ok) {
+          const repliesData = (await repliesRes.json()) as {
+            replies?: VisitorReply[];
+          };
+          if (Array.isArray(repliesData.replies)) {
+            setReplies(repliesData.replies);
+          }
         }
       } catch {
         if (!cancelled) {
@@ -116,6 +137,54 @@ export function AdminDashboard({
       cancelled = true;
     };
   }, [notify]);
+
+  const refreshReplies = useCallback(async () => {
+    setLoadingReplies(true);
+    try {
+      const res = await fetch("/api/replies", { cache: "no-store" });
+      if (res.status === 401) {
+        onLoggedOut();
+        return;
+      }
+      if (!res.ok) throw new Error("Failed to load replies");
+      const data = (await res.json()) as { replies?: VisitorReply[] };
+      setReplies(Array.isArray(data.replies) ? data.replies : []);
+    } catch {
+      notify("Could not refresh replies.", "error");
+    } finally {
+      setLoadingReplies(false);
+    }
+  }, [notify, onLoggedOut]);
+
+  const handleDeleteReply = async (id: number) => {
+    try {
+      const res = await fetch(`/api/replies?id=${id}`, { method: "DELETE" });
+      if (res.status === 401) {
+        onLoggedOut();
+        return;
+      }
+      if (!res.ok) throw new Error("Delete failed");
+      setReplies((prev) => prev.filter((r) => r.id !== id));
+      notify("Reply deleted.", "success");
+    } catch {
+      notify("Failed to delete reply.", "error");
+    }
+  };
+
+  const handleClearAllReplies = async () => {
+    try {
+      const res = await fetch("/api/replies?all=true", { method: "DELETE" });
+      if (res.status === 401) {
+        onLoggedOut();
+        return;
+      }
+      if (!res.ok) throw new Error("Clear all failed");
+      setReplies([]);
+      notify("All replies cleared.", "success");
+    } catch {
+      notify("Failed to clear replies.", "error");
+    }
+  };
 
   const isDirty =
     savedSnapshot.length > 0 && JSON.stringify(config) !== savedSnapshot;
@@ -283,6 +352,11 @@ export function AdminDashboard({
                     {config.vipOverrides.length}
                   </span>
                 )}
+                {tab.id === "replies" && (
+                  <span className="rounded-full bg-emerald-400/25 px-1.5 py-0.5 text-[10px] text-emerald-200">
+                    {replies.length}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -361,6 +435,18 @@ export function AdminDashboard({
                 onImportConfig={(imported) => setConfig(imported)}
                 onNotify={notify}
                 onPasswordChanged={onRefreshStatus}
+              />
+            )}
+
+            {activeTab === "replies" && (
+              <RepliesTab
+                replies={replies}
+                allowedSenders={config.general.allowedSenders}
+                defaultSender={config.general.defaultSender || "Santa"}
+                loading={loadingReplies}
+                onRefresh={() => void refreshReplies()}
+                onDeleteOne={handleDeleteReply}
+                onClearAll={handleClearAllReplies}
               />
             )}
           </>

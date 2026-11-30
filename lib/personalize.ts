@@ -1,12 +1,45 @@
 import type { ChristmasConfig, VipOverride } from "./types";
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 /**
- * Replaces all `{name}` tokens (case-insensitive) in a template string
- * with the sanitized visitor name.
+ * Resolves a raw `?from=` or sender input strictly against `allowedSenders`
+ * (case-insensitive trimmed match, returning canonical casing from the list).
+ * Falls back to `fallbackSender` ("Santa") when missing, empty, or unlisted.
  */
-export function personalize(text: string, name: string): string {
+export function resolveAllowedSender(
+  rawFrom: string | null | undefined,
+  allowedSenders: string[],
+  fallbackSender = "Santa"
+): string {
+  const cleanFallback = fallbackSender.trim() || "Santa";
+  const trimmed = typeof rawFrom === "string" ? rawFrom.trim() : "";
+  if (!trimmed) return cleanFallback;
+
+  const lower = trimmed.toLowerCase();
+  const matched = allowedSenders.find(
+    (entry) => entry.trim().toLowerCase() === lower
+  );
+
+  return matched ? matched.trim() : cleanFallback;
+}
+
+/**
+ * Replaces all `{name}` and `{sender}` tokens (case-insensitive) in a
+ * template string with sanitized visitor and sender names.
+ */
+export function personalize(
+  text: string,
+  name: string,
+  sender = "Santa"
+): string {
   const cleanName = name.trim() || "Friend";
-  return text.replace(/\{name\}/gi, cleanName);
+  const cleanSender = sender.trim() || "Santa";
+  return text
+    .replace(/\{name\}/gi, cleanName)
+    .replace(/\{sender\}/gi, cleanSender);
 }
 
 /**
@@ -25,38 +58,82 @@ export function findVipOverride(
 }
 
 /**
- * Returns an effective ChristmasConfig for the current visitor, applying any
- * matching VIP override fields when present and non-empty.
+ * Applies matching VIP overrides and ensures legacy saved configs without
+ * `{sender}` in the letter signature still adapt to the resolved sender name.
  */
-export function applyVipOverrides(
+export function applyVisitorAndSenderOverrides(
   config: ChristmasConfig,
-  visitorName: string
+  visitorName: string,
+  activeSender: string
 ): { config: ChristmasConfig; isVip: boolean } {
   const vip = findVipOverride(config, visitorName);
+  const defaultSender = config.general.defaultSender.trim() || "Santa";
+  const cleanActiveSender = activeSender.trim() || defaultSender;
+
+  let signature = config.letter.signature;
+  if (!/\{sender\}/i.test(signature)) {
+    const legacyCandidates = Array.from(
+      new Set([defaultSender, "Mikayeel"].filter(Boolean))
+    );
+    for (const candidate of legacyCandidates) {
+      if (candidate.toLowerCase() !== cleanActiveSender.toLowerCase()) {
+        const pattern = new RegExp(`\\b${escapeRegExp(candidate)}\\b`, "gi");
+        signature = signature.replace(pattern, cleanActiveSender);
+      }
+    }
+  }
+
+  const baseWithSender: ChristmasConfig =
+    signature === config.letter.signature
+      ? config
+      : {
+          ...config,
+          letter: {
+            ...config.letter,
+            signature,
+          },
+        };
+
   if (!vip) {
-    return { config, isVip: false };
+    return { config: baseWithSender, isVip: false };
   }
 
   return {
     isVip: true,
     config: {
-      ...config,
+      ...baseWithSender,
       niceList: {
-        ...config.niceList,
-        note: vip.customNote.trim() ? vip.customNote : config.niceList.note,
+        ...baseWithSender.niceList,
+        note: vip.customNote.trim()
+          ? vip.customNote
+          : baseWithSender.niceList.note,
       },
       frostWindow: {
-        ...config.frostWindow,
+        ...baseWithSender.frostWindow,
         revealImageUrl: vip.customImageUrl.trim()
           ? vip.customImageUrl
-          : config.frostWindow.revealImageUrl,
+          : baseWithSender.frostWindow.revealImageUrl,
       },
       letter: {
-        ...config.letter,
+        ...baseWithSender.letter,
         body: vip.customLetterBody.trim()
           ? vip.customLetterBody
-          : config.letter.body,
+          : baseWithSender.letter.body,
       },
     },
   };
+}
+
+/**
+ * Backward-compatible alias for applying VIP overrides.
+ */
+export function applyVipOverrides(
+  config: ChristmasConfig,
+  visitorName: string
+): { config: ChristmasConfig; isVip: boolean } {
+  return applyVisitorAndSenderOverrides(
+    config,
+    visitorName,
+    config.general.defaultSender
+  );
 }
