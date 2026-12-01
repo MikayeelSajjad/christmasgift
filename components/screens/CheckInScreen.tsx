@@ -172,7 +172,7 @@ export function CheckInScreen({
               type="text"
               value={name}
               onChange={(e) => setDraftName(e.target.value)}
-              placeholder="e.g. Zuni, Sneha, Mikayeel..."
+              placeholder="Type your first name..."
               maxLength={40}
               autoComplete="given-name"
               className="w-full rounded-2xl border border-white/15 bg-black/35 px-4 py-3.5 text-base font-medium text-white placeholder:text-slate-400/70 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/30 transition"
