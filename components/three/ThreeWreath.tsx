@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { getOptimalPixelRatio } from "@/lib/mobilePerf";
 import { createChristmasStarGeometry } from "./starGeometry";
 
 interface ThreeWreathProps {
@@ -30,7 +31,7 @@ export function ThreeWreath({ visitorName }: ThreeWreathProps) {
     const width = container.clientWidth || 168;
     const height = container.clientHeight || 168;
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(getOptimalPixelRatio());
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.25;
@@ -208,7 +209,9 @@ export function ThreeWreath({ visitorName }: ThreeWreathProps) {
       prevX = e.clientX;
       prevY = e.clientY;
       canvasEl.style.cursor = "grabbing";
-      canvasEl.setPointerCapture?.(e.pointerId);
+      if (e.pointerType !== "touch") {
+        canvasEl.setPointerCapture?.(e.pointerId);
+      }
     };
     const onPointerMove = (e: PointerEvent) => {
       if (!isDown) return;
@@ -217,15 +220,33 @@ export function ThreeWreath({ visitorName }: ThreeWreathProps) {
       prevX = e.clientX;
       prevY = e.clientY;
       wreathGroup.rotation.y += dx * 0.012;
-      wreathGroup.rotation.x = Math.max(
-        -0.5,
-        Math.min(0.5, wreathGroup.rotation.x + dy * 0.01)
-      );
+      if (e.pointerType !== "touch") {
+        wreathGroup.rotation.x = Math.max(
+          -0.5,
+          Math.min(0.5, wreathGroup.rotation.x + dy * 0.01)
+        );
+      }
     };
     const onPointerUp = () => {
       isDown = false;
       canvasEl.style.cursor = "grab";
     };
+
+    const resizeObserver = new ResizeObserver(() => {
+      if (!renderer || !container) return;
+      const w = container.clientWidth || 160;
+      const h = container.clientHeight || 160;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    });
+    resizeObserver.observe(container);
+
+    let isHidden = false;
+    const onVisibilityChange = () => {
+      isHidden = document.visibilityState === "hidden";
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     canvasEl.addEventListener("pointerdown", onPointerDown);
     canvasEl.addEventListener("pointermove", onPointerMove);
@@ -236,6 +257,8 @@ export function ThreeWreath({ visitorName }: ThreeWreathProps) {
     let t = 0;
 
     const animate = () => {
+      rafId = requestAnimationFrame(animate);
+      if (isHidden) return;
       t += 0.02;
       if (!isDown) {
         wreathGroup.rotation.y +=
@@ -255,13 +278,14 @@ export function ThreeWreath({ visitorName }: ThreeWreathProps) {
       }
 
       renderer?.render(scene, camera);
-      rafId = requestAnimationFrame(animate);
     };
 
     rafId = requestAnimationFrame(animate);
 
     return () => {
       cancelAnimationFrame(rafId);
+      resizeObserver.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       canvasEl.removeEventListener("pointerdown", onPointerDown);
       canvasEl.removeEventListener("pointermove", onPointerMove);
       canvasEl.removeEventListener("pointerup", onPointerUp);
@@ -278,7 +302,7 @@ export function ThreeWreath({ visitorName }: ThreeWreathProps) {
     <div className="relative mx-auto mt-1 flex flex-col items-center">
       <div
         ref={containerRef}
-        className="relative h-40 w-40 touch-none select-none"
+        className="relative h-32 w-32 touch-pan-y select-none sm:h-40 sm:w-40"
         aria-label={`3D Christmas Pine Wreath and Golden Star for ${visitorName}`}
       >
         <svg

@@ -2,6 +2,10 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import {
+  getOptimalPixelRatio,
+  isCompactMobileViewport,
+} from "@/lib/mobilePerf";
 import { createChristmasStarGeometry } from "./three/starGeometry";
 
 interface ThreeBackdropProps {
@@ -50,8 +54,9 @@ export function ThreeBackdrop({ intensity = 55 }: ThreeBackdropProps) {
 
     const width = container.clientWidth || 430;
     const height = container.clientHeight || 800;
+    const isMobile = isCompactMobileViewport();
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(getOptimalPixelRatio());
     renderer.setSize(width, height);
     renderer.domElement.style.width = "100%";
     renderer.domElement.style.height = "100%";
@@ -71,8 +76,9 @@ export function ThreeBackdrop({ intensity = 55 }: ThreeBackdropProps) {
     emeraldRim.position.set(-6, -5, 8);
     scene.add(emeraldRim);
 
-    // 1. Multi-depth twinkling golden stardust points
-    const count = Math.round(130 + (clamped / 100) * 300);
+    // 1. Multi-depth twinkling golden stardust points (tuned for 60fps mobile)
+    const densityScale = isMobile ? 0.65 : 1;
+    const count = Math.round((110 + (clamped / 100) * 260) * densityScale);
     const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
     const speeds = new Float32Array(count);
@@ -166,6 +172,7 @@ export function ThreeBackdrop({ intensity = 55 }: ThreeBackdropProps) {
     let targetCamY = 0;
 
     const handlePointerMove = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
       const rect = container.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       const nx = (e.clientX - rect.left) / rect.width - 0.5;
@@ -175,6 +182,12 @@ export function ThreeBackdrop({ intensity = 55 }: ThreeBackdropProps) {
     };
 
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
+
+    let isHidden = false;
+    const onVisibilityChange = () => {
+      isHidden = document.visibilityState === "hidden";
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     const resizeObserver = new ResizeObserver(() => {
       if (!renderer || !container) return;
@@ -190,6 +203,8 @@ export function ThreeBackdrop({ intensity = 55 }: ThreeBackdropProps) {
     let elapsed = 0;
 
     const animate = () => {
+      rafId = requestAnimationFrame(animate);
+      if (isHidden) return;
       elapsed += 0.018;
       const posAttr = geometry.getAttribute(
         "position"
@@ -224,7 +239,6 @@ export function ThreeBackdrop({ intensity = 55 }: ThreeBackdropProps) {
       camera.lookAt(0, 0, 0);
 
       renderer?.render(scene, camera);
-      rafId = requestAnimationFrame(animate);
     };
 
     rafId = requestAnimationFrame(animate);
@@ -232,6 +246,7 @@ export function ThreeBackdrop({ intensity = 55 }: ThreeBackdropProps) {
     return () => {
       cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("pointermove", handlePointerMove);
       geometry.dispose();
       material.dispose();

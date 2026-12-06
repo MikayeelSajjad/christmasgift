@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { getOptimalPixelRatio } from "@/lib/mobilePerf";
 import { createChristmasStarGeometry } from "./starGeometry";
 
 interface ThreeGiftBoxProps {
@@ -46,7 +47,7 @@ export function ThreeGiftBox({
     const width = container.clientWidth || 240;
     const height = container.clientHeight || 240;
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(getOptimalPixelRatio());
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.3;
@@ -267,7 +268,9 @@ export function ThreeGiftBox({
       startY = e.clientY;
       prevX = e.clientX;
       dragDist = 0;
-      canvasEl.setPointerCapture?.(e.pointerId);
+      if (e.pointerType !== "touch") {
+        canvasEl.setPointerCapture?.(e.pointerId);
+      }
     };
 
     const onPointerMove = (e: PointerEvent) => {
@@ -292,11 +295,29 @@ export function ThreeGiftBox({
     canvasEl.addEventListener("pointerup", onPointerUp);
     canvasEl.addEventListener("pointercancel", onPointerUp);
 
+    const resizeObserver = new ResizeObserver(() => {
+      if (!renderer || !container) return;
+      const w = container.clientWidth || 224;
+      const h = container.clientHeight || 224;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    });
+    resizeObserver.observe(container);
+
+    let isHidden = false;
+    const onVisibilityChange = () => {
+      isHidden = document.visibilityState === "hidden";
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
     let rafId = 0;
     let t = 0;
     let openAnim = 0;
 
     const animate = () => {
+      rafId = requestAnimationFrame(animate);
+      if (isHidden) return;
       t += 0.022;
 
       if (!isDown) {
@@ -335,13 +356,14 @@ export function ThreeGiftBox({
       }
 
       renderer?.render(scene, camera);
-      rafId = requestAnimationFrame(animate);
     };
 
     rafId = requestAnimationFrame(animate);
 
     return () => {
       cancelAnimationFrame(rafId);
+      resizeObserver.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       canvasEl.removeEventListener("pointerdown", onPointerDown);
       canvasEl.removeEventListener("pointermove", onPointerMove);
       canvasEl.removeEventListener("pointerup", onPointerUp);
@@ -366,7 +388,7 @@ export function ThreeGiftBox({
           onTapGift();
         }
       }}
-      className="relative h-56 w-56 touch-none select-none focus:outline-none"
+      className="relative h-48 w-48 touch-pan-y select-none focus:outline-none sm:h-56 sm:w-56"
     >
       <svg
         ref={fallbackRef}

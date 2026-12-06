@@ -101,23 +101,25 @@ export function ChristmasLetterScreen({
           >
             {/* True 3D Levitating Crimson Envelope with Hinged Flap */}
             <TiltCard3D maxTilt={11} disabled={flapOpening}>
-              <motion.button
+              <button
                 type="button"
                 onClick={handleOpenEnvelope}
-                animate={
-                  flapOpening
-                    ? { y: 12, rotateX: 8 }
-                    : { y: [0, -7, 0], rotateX: [0, 2, 0] }
-                }
-                transition={{
-                  duration: flapOpening ? 0.35 : 3.4,
-                  repeat: flapOpening ? 0 : Infinity,
-                  ease: "easeInOut",
-                }}
-                whileTap={{ scale: 0.97 }}
-                className="foil-sheen preserve-3d group relative mx-auto block h-56 w-full max-w-[330px] overflow-hidden rounded-2xl border border-amber-300/45 bg-gradient-to-br from-[#991B1B] via-[#7F1D1D] to-[#581111] shadow-[0_34px_72px_rgba(0,0,0,0.68),0_0_32px_rgba(220,38,38,0.22)] focus:outline-none"
+                className="group relative mx-auto block h-56 w-full max-w-[330px] cursor-pointer touch-manipulation select-none focus:outline-none active:scale-[0.98] transition-transform"
                 aria-label="Open Christmas letter envelope"
               >
+                <motion.div
+                  animate={
+                    flapOpening
+                      ? { y: 12, rotateX: 8 }
+                      : { y: [0, -7, 0], rotateX: [0, 2, 0] }
+                  }
+                  transition={{
+                    duration: flapOpening ? 0.35 : 3.4,
+                    repeat: flapOpening ? 0 : Infinity,
+                    ease: "easeInOut",
+                  }}
+                  className="foil-sheen preserve-3d pointer-events-none relative h-full w-full overflow-hidden rounded-2xl border border-amber-300/45 bg-gradient-to-br from-[#991B1B] via-[#7F1D1D] to-[#581111] shadow-[0_34px_72px_rgba(0,0,0,0.68),0_0_32px_rgba(220,38,38,0.22)]"
+                >
                 {/* Inner Gold Foil Pocket Preview */}
                 <div
                   aria-hidden="true"
@@ -217,7 +219,8 @@ export function ChristmasLetterScreen({
                     {personalize(config.tapHint, visitorName, senderName)}
                   </span>
                 </div>
-              </motion.button>
+                </motion.div>
+              </button>
             </TiltCard3D>
           </motion.div>
         ) : (
@@ -249,7 +252,7 @@ export function ChristmasLetterScreen({
 
                 <div
                   ref={scrollContainerRef}
-                  className="letter-scroll h-[265px] overflow-y-auto pr-1"
+                  className="letter-scroll h-[225px] overflow-y-auto pr-1 sm:h-[265px]"
                 >
                   <p className="whitespace-pre-line font-handwriting text-[23px] leading-[1.38] text-stone-800">
                     {personalizedBody.slice(0, charCount)}

@@ -337,7 +337,7 @@ export function FrostWindowScreen({
         <TiltCard3D disabled={!revealed} maxTilt={7}>
           <div
             ref={containerRef}
-            className="relative h-[320px] w-full overflow-hidden rounded-3xl border-[5px] border-amber-900/85 bg-slate-900 shadow-[0_24px_55px_rgba(0,0,0,0.6),inset_0_0_24px_rgba(0,0,0,0.65)] ring-1 ring-amber-300/25"
+            className="relative h-[265px] w-full overflow-hidden rounded-3xl border-[5px] border-amber-900/85 bg-slate-900 shadow-[0_24px_55px_rgba(0,0,0,0.6),inset_0_0_24px_rgba(0,0,0,0.65)] ring-1 ring-amber-300/25 sm:h-[320px]"
           >
             {/* Subtle 3D Glass Reflection Glint */}
             <div

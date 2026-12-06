@@ -159,7 +159,7 @@ export function AdminTextInput({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full rounded-xl border border-white/15 bg-black/35 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/25"
+        className="w-full rounded-xl border border-white/15 bg-black/35 px-3.5 py-2.5 text-base text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/25 sm:text-sm"
       />
     </FieldWrapper>
   );
@@ -196,7 +196,7 @@ export function AdminTextArea({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full rounded-xl border border-white/15 bg-black/35 px-3.5 py-2.5 text-sm leading-relaxed text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/25"
+        className="w-full rounded-xl border border-white/15 bg-black/35 px-3.5 py-2.5 text-base leading-relaxed text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/25 sm:text-sm"
       />
     </FieldWrapper>
   );

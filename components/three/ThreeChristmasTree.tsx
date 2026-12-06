@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { getOptimalPixelRatio } from "@/lib/mobilePerf";
 import { createChristmasStarGeometry } from "./starGeometry";
 
 interface ThreeChristmasTreeProps {
@@ -51,7 +52,7 @@ export function ThreeChristmasTree({
     const width = container.clientWidth || 320;
     const height = container.clientHeight || 310;
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(getOptimalPixelRatio());
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.25;
@@ -347,7 +348,9 @@ export function ThreeChristmasTree({
       prevX = e.clientX;
       dragDist = 0;
       canvasEl.style.cursor = "grabbing";
-      canvasEl.setPointerCapture?.(e.pointerId);
+      if (e.pointerType !== "touch") {
+        canvasEl.setPointerCapture?.(e.pointerId);
+      }
     };
 
     const onPointerMove = (e: PointerEvent) => {
@@ -397,6 +400,12 @@ export function ThreeChristmasTree({
     });
     resizeObserver.observe(container);
 
+    let isHidden = false;
+    const onVisibilityChange = () => {
+      isHidden = document.visibilityState === "hidden";
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
     let rafId = 0;
     let t = 0;
     const unlitColor = new THREE.Color("#475569");
@@ -404,6 +413,8 @@ export function ThreeChristmasTree({
     const unlitStarColor = new THREE.Color("#64748B");
 
     const animate = () => {
+      rafId = requestAnimationFrame(animate);
+      if (isHidden) return;
       t += 0.02;
 
       if (!isDown) {
@@ -456,7 +467,6 @@ export function ThreeChristmasTree({
       topStar.scale.setScalar(allLit ? 1.2 + Math.sin(t * 4.5) * 0.06 : 1);
 
       renderer?.render(scene, camera);
-      rafId = requestAnimationFrame(animate);
     };
 
     rafId = requestAnimationFrame(animate);
@@ -464,6 +474,7 @@ export function ThreeChristmasTree({
     return () => {
       cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       canvasEl.removeEventListener("pointerdown", onPointerDown);
       canvasEl.removeEventListener("pointermove", onPointerMove);
       canvasEl.removeEventListener("pointerup", onPointerUp);
@@ -479,7 +490,7 @@ export function ThreeChristmasTree({
   return (
     <div
       ref={containerRef}
-      className="relative h-[300px] w-full max-w-[330px] touch-none select-none"
+      className="relative h-[255px] w-full max-w-[330px] touch-pan-y select-none sm:h-[300px]"
       aria-label="Interactive 3D Christmas Tree — drag to rotate and tap ornaments"
     >
       <svg

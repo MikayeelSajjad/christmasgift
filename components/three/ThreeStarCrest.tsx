@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { getOptimalPixelRatio } from "@/lib/mobilePerf";
 import { createChristmasStarGeometry } from "./starGeometry";
 
 export function ThreeStarCrest() {
@@ -26,7 +27,7 @@ export function ThreeStarCrest() {
     const width = container.clientWidth || 184;
     const height = container.clientHeight || 184;
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(getOptimalPixelRatio());
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.3;
@@ -168,7 +169,9 @@ export function ThreeStarCrest() {
       prevX = e.clientX;
       prevY = e.clientY;
       canvasEl.style.cursor = "grabbing";
-      canvasEl.setPointerCapture?.(e.pointerId);
+      if (e.pointerType !== "touch") {
+        canvasEl.setPointerCapture?.(e.pointerId);
+      }
     };
     const onPointerMove = (e: PointerEvent) => {
       if (!isDragging) return;
@@ -177,7 +180,7 @@ export function ThreeStarCrest() {
       prevX = e.clientX;
       prevY = e.clientY;
       velY = dx * 0.014;
-      velX = dy * 0.009;
+      velX = e.pointerType === "touch" ? 0 : dy * 0.009;
       rootGroup.rotation.y += velY;
       rootGroup.rotation.x = Math.max(
         -0.6,
@@ -189,6 +192,22 @@ export function ThreeStarCrest() {
       canvasEl.style.cursor = "grab";
     };
 
+    const resizeObserver = new ResizeObserver(() => {
+      if (!renderer || !container) return;
+      const w = container.clientWidth || 176;
+      const h = container.clientHeight || 176;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    });
+    resizeObserver.observe(container);
+
+    let isHidden = false;
+    const onVisibilityChange = () => {
+      isHidden = document.visibilityState === "hidden";
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
     canvasEl.addEventListener("pointerdown", onPointerDown);
     canvasEl.addEventListener("pointermove", onPointerMove);
     canvasEl.addEventListener("pointerup", onPointerUp);
@@ -198,6 +217,8 @@ export function ThreeStarCrest() {
     let t = 0;
 
     const animate = () => {
+      rafId = requestAnimationFrame(animate);
+      if (isHidden) return;
       t += 0.02;
       if (!isDragging) {
         rootGroup.rotation.y += velY;
@@ -216,13 +237,14 @@ export function ThreeStarCrest() {
       subStarMesh.rotation.z = Math.PI / 4 + Math.sin(t * 0.9) * 0.18;
 
       renderer?.render(scene, camera);
-      rafId = requestAnimationFrame(animate);
     };
 
     rafId = requestAnimationFrame(animate);
 
     return () => {
       cancelAnimationFrame(rafId);
+      resizeObserver.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       canvasEl.removeEventListener("pointerdown", onPointerDown);
       canvasEl.removeEventListener("pointermove", onPointerMove);
       canvasEl.removeEventListener("pointerup", onPointerUp);
@@ -238,7 +260,7 @@ export function ThreeStarCrest() {
   return (
     <div
       ref={containerRef}
-      className="relative mb-2 h-44 w-44 touch-none select-none"
+      className="relative mb-1.5 h-36 w-36 touch-pan-y select-none sm:mb-2 sm:h-44 sm:w-44"
       aria-label="Interactive 3D Golden Christmas Star"
     >
       <div

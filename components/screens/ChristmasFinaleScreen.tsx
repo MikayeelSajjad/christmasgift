@@ -365,7 +365,7 @@ export function ChristmasFinaleScreen({
                     value={wishText}
                     onChange={(e) => setWishText(e.target.value)}
                     placeholder="My Christmas wish..."
-                    className="w-full rounded-2xl border border-amber-300/25 bg-black/40 px-3.5 py-2.5 text-sm leading-relaxed text-white placeholder:text-slate-400/75 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/25"
+                    className="w-full rounded-2xl border border-amber-300/25 bg-black/40 px-3.5 py-2.5 text-base leading-relaxed text-white placeholder:text-slate-400/75 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/25 sm:text-sm"
                   />
 
                   {wishError && (
@@ -448,7 +448,7 @@ export function ChristmasFinaleScreen({
                     value={replyMessage}
                     onChange={(e) => setReplyMessage(e.target.value)}
                     placeholder="Write your Christmas wish or reply..."
-                    className="w-full rounded-2xl border border-white/15 bg-black/35 px-3.5 py-2.5 text-sm leading-relaxed text-white placeholder:text-slate-400/75 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/25"
+                    className="w-full rounded-2xl border border-white/15 bg-black/35 px-3.5 py-2.5 text-base leading-relaxed text-white placeholder:text-slate-400/75 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/25 sm:text-sm"
                   />
 
                   {replyError && (

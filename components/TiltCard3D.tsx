@@ -61,6 +61,8 @@ export function TiltCard3D({
       <motion.div
         ref={cardRef}
         onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerLeave}
+        onPointerCancel={handlePointerLeave}
         onPointerLeave={handlePointerLeave}
         style={{
           rotateX: disabled ? 0 : rotateX,
