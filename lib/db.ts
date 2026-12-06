@@ -3,7 +3,7 @@ import {
   DEFAULT_CHRISTMAS_CONFIG,
   mergeWithDefaultConfig,
 } from "./defaultConfig";
-import type { ChristmasConfig, VisitorReply } from "./types";
+import type { ChristmasConfig, VisitorReply, VisitorWish } from "./types";
 
 let clientInstance: Client | null = null;
 let initPromise: Promise<void> | null = null;
@@ -47,6 +47,16 @@ async function initializeDatabase(): Promise<void> {
       visitor_name TEXT NOT NULL,
       sender_name TEXT NOT NULL,
       message TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    )
+  `);
+
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS visitor_wishes (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      visitor_name TEXT NOT NULL,
+      sender_name TEXT NOT NULL,
+      wish_text TEXT NOT NULL,
       created_at TEXT NOT NULL
     )
   `);
@@ -219,4 +229,69 @@ export async function deleteReplyById(id: number): Promise<void> {
 export async function deleteAllReplies(): Promise<void> {
   const db = await ensureDb();
   await db.execute(`DELETE FROM replies`);
+}
+
+/**
+ * Inserts a visitor wish into the visitor_wishes table.
+ */
+export async function createVisitorWish(
+  visitorName: string,
+  senderName: string,
+  wishText: string
+): Promise<VisitorWish> {
+  const db = await ensureDb();
+  const createdAt = new Date().toISOString();
+
+  const result = await db.execute({
+    sql: `
+      INSERT INTO visitor_wishes (visitor_name, sender_name, wish_text, created_at)
+      VALUES (?, ?, ?, ?)
+    `,
+    args: [visitorName, senderName, wishText, createdAt],
+  });
+
+  return {
+    id: Number(result.lastInsertRowid ?? 0),
+    visitorName,
+    senderName,
+    wishText,
+    createdAt,
+  };
+}
+
+/**
+ * Fetches all visitor wishes ordered newest-first.
+ */
+export async function getVisitorWishes(): Promise<VisitorWish[]> {
+  const db = await ensureDb();
+  const result = await db.execute(
+    `SELECT id, visitor_name, sender_name, wish_text, created_at FROM visitor_wishes ORDER BY id DESC`
+  );
+
+  return result.rows.map((row) => ({
+    id: Number(row.id),
+    visitorName: String(row.visitor_name ?? ""),
+    senderName: String(row.sender_name ?? ""),
+    wishText: String(row.wish_text ?? ""),
+    createdAt: String(row.created_at ?? ""),
+  }));
+}
+
+/**
+ * Deletes a single visitor wish by its ID.
+ */
+export async function deleteVisitorWishById(id: number): Promise<void> {
+  const db = await ensureDb();
+  await db.execute({
+    sql: `DELETE FROM visitor_wishes WHERE id = ?`,
+    args: [id],
+  });
+}
+
+/**
+ * Clears all visitor wishes from the database.
+ */
+export async function deleteAllVisitorWishes(): Promise<void> {
+  const db = await ensureDb();
+  await db.execute(`DELETE FROM visitor_wishes`);
 }

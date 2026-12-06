@@ -31,6 +31,14 @@ export interface VisitorReply {
   createdAt: string;
 }
 
+export interface VisitorWish {
+  id: number;
+  visitorName: string;
+  senderName: string;
+  wishText: string;
+  createdAt: string;
+}
+
 export interface CheckInConfig {
   heading: string;
   subtitle: string;

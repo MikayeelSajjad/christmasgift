@@ -11,6 +11,7 @@ import {
   RotateCcw,
   Save,
   Sparkles,
+  Star,
   Trees,
   Users,
   X,
@@ -24,8 +25,9 @@ import { RepliesTab } from "@/components/admin/tabs/RepliesTab";
 import { StockingLetterTab } from "@/components/admin/tabs/StockingLetterTab";
 import { TreeFrostTab } from "@/components/admin/tabs/TreeFrostTab";
 import { VipOverridesTab } from "@/components/admin/tabs/VipOverridesTab";
+import { WishVaultTab } from "@/components/admin/tabs/WishVaultTab";
 import { DEFAULT_CHRISTMAS_CONFIG } from "@/lib/defaultConfig";
-import type { ChristmasConfig, VisitorReply } from "@/lib/types";
+import type { ChristmasConfig, VisitorReply, VisitorWish } from "@/lib/types";
 
 type AdminTabId =
   | "general"
@@ -34,7 +36,8 @@ type AdminTabId =
   | "letter"
   | "vip"
   | "finale"
-  | "replies";
+  | "replies"
+  | "wishes";
 
 interface ToastState {
   id: number;
@@ -61,6 +64,7 @@ const TABS: Array<{
   { id: "vip", label: "VIP People", icon: Users },
   { id: "finale", label: "Finale & Security", icon: Gift },
   { id: "replies", label: "Replies", icon: Inbox },
+  { id: "wishes", label: "Wish Vault", icon: Star },
 ];
 
 export function AdminDashboard({
@@ -80,6 +84,8 @@ export function AdminDashboard({
   const [activeTab, setActiveTab] = useState<AdminTabId>("general");
   const [replies, setReplies] = useState<VisitorReply[]>([]);
   const [loadingReplies, setLoadingReplies] = useState(false);
+  const [wishes, setWishes] = useState<VisitorWish[]>([]);
+  const [loadingWishes, setLoadingWishes] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -102,9 +108,10 @@ export function AdminDashboard({
     let cancelled = false;
     const load = async () => {
       try {
-        const [configRes, repliesRes] = await Promise.all([
+        const [configRes, repliesRes, wishesRes] = await Promise.all([
           fetch("/api/config", { cache: "no-store" }),
           fetch("/api/replies", { cache: "no-store" }),
+          fetch("/api/wishes", { cache: "no-store" }),
         ]);
 
         if (!configRes.ok) throw new Error("Failed to load config");
@@ -122,6 +129,15 @@ export function AdminDashboard({
           };
           if (Array.isArray(repliesData.replies)) {
             setReplies(repliesData.replies);
+          }
+        }
+
+        if (!cancelled && wishesRes.ok) {
+          const wishesData = (await wishesRes.json()) as {
+            wishes?: VisitorWish[];
+          };
+          if (Array.isArray(wishesData.wishes)) {
+            setWishes(wishesData.wishes);
           }
         }
       } catch {
@@ -183,6 +199,54 @@ export function AdminDashboard({
       notify("All replies cleared.", "success");
     } catch {
       notify("Failed to clear replies.", "error");
+    }
+  };
+
+  const refreshWishes = useCallback(async () => {
+    setLoadingWishes(true);
+    try {
+      const res = await fetch("/api/wishes", { cache: "no-store" });
+      if (res.status === 401) {
+        onLoggedOut();
+        return;
+      }
+      if (!res.ok) throw new Error("Failed to load wishes");
+      const data = (await res.json()) as { wishes?: VisitorWish[] };
+      setWishes(Array.isArray(data.wishes) ? data.wishes : []);
+    } catch {
+      notify("Could not refresh wishes.", "error");
+    } finally {
+      setLoadingWishes(false);
+    }
+  }, [notify, onLoggedOut]);
+
+  const handleDeleteWish = async (id: number) => {
+    try {
+      const res = await fetch(`/api/wishes/${id}`, { method: "DELETE" });
+      if (res.status === 401) {
+        onLoggedOut();
+        return;
+      }
+      if (!res.ok) throw new Error("Delete failed");
+      setWishes((prev) => prev.filter((w) => w.id !== id));
+      notify("Wish deleted.", "success");
+    } catch {
+      notify("Failed to delete wish.", "error");
+    }
+  };
+
+  const handleClearAllWishes = async () => {
+    try {
+      const res = await fetch("/api/wishes", { method: "DELETE" });
+      if (res.status === 401) {
+        onLoggedOut();
+        return;
+      }
+      if (!res.ok) throw new Error("Clear all failed");
+      setWishes([]);
+      notify("All wishes cleared.", "success");
+    } catch {
+      notify("Failed to clear wishes.", "error");
     }
   };
 
@@ -357,6 +421,11 @@ export function AdminDashboard({
                     {replies.length}
                   </span>
                 )}
+                {tab.id === "wishes" && (
+                  <span className="rounded-full bg-amber-400/25 px-1.5 py-0.5 text-[10px] text-amber-200">
+                    {wishes.length}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -447,6 +516,18 @@ export function AdminDashboard({
                 onRefresh={() => void refreshReplies()}
                 onDeleteOne={handleDeleteReply}
                 onClearAll={handleClearAllReplies}
+              />
+            )}
+
+            {activeTab === "wishes" && (
+              <WishVaultTab
+                wishes={wishes}
+                allowedSenders={config.general.allowedSenders}
+                defaultSender={config.general.defaultSender || "Santa"}
+                loading={loadingWishes}
+                onRefresh={() => void refreshWishes()}
+                onDeleteOne={handleDeleteWish}
+                onClearAll={handleClearAllWishes}
               />
             )}
           </>

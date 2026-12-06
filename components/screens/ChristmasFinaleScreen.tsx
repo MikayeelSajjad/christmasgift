@@ -10,6 +10,8 @@ import {
   Rotate3d,
   RotateCcw,
   Send,
+  Sparkles,
+  Star,
   UserPlus,
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
@@ -25,6 +27,8 @@ interface ChristmasFinaleScreenProps {
   onReplay: () => void;
   onResetName: () => void;
 }
+
+type ActiveActionPanel = "none" | "wish" | "reply";
 
 function isVideoUrl(url: string): boolean {
   const clean = url.trim();
@@ -43,7 +47,13 @@ export function ChristmasFinaleScreen({
 }: ChristmasFinaleScreenProps) {
   const [openingBox, setOpeningBox] = useState(false);
   const [unwrapped, setUnwrapped] = useState(false);
-  const [replyOpen, setReplyOpen] = useState(false);
+  const [activePanel, setActivePanel] = useState<ActiveActionPanel>("none");
+
+  const [wishText, setWishText] = useState("");
+  const [sendingWish, setSendingWish] = useState(false);
+  const [wishError, setWishError] = useState<string | null>(null);
+  const [wishSent, setWishSent] = useState(false);
+
   const [replyMessage, setReplyMessage] = useState("");
   const [sendingReply, setSendingReply] = useState(false);
   const [replyError, setReplyError] = useState<string | null>(null);
@@ -86,6 +96,55 @@ export function ChristmasFinaleScreen({
     }, 520);
   };
 
+  const handleSendWish = async (e: FormEvent) => {
+    e.preventDefault();
+    if (wishSent || sendingWish) return;
+
+    const trimmed = wishText.trim();
+    if (!trimmed) {
+      setWishError("Please write your wish first.");
+      return;
+    }
+
+    setSendingWish(true);
+    setWishError(null);
+
+    try {
+      const res = await fetch("/api/wishes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          visitorName: cleanVisitor,
+          senderName: cleanSender,
+          wishText: trimmed,
+        }),
+      });
+
+      const data = (await res.json().catch(() => ({}))) as {
+        success?: boolean;
+        error?: string;
+      };
+
+      if (!res.ok) {
+        setWishError(data.error || "Could not send your wish right now.");
+        return;
+      }
+
+      setWishSent(true);
+      setActivePanel("none");
+      confetti({
+        particleCount: 48,
+        spread: 65,
+        origin: { y: 0.68 },
+        colors: ["#FDE047", "#F59E0B", "#FEF3C7", "#FFFFFF"],
+      });
+    } catch {
+      setWishError("Network error while sending your wish.");
+    } finally {
+      setSendingWish(false);
+    }
+  };
+
   const handleSendReply = async (e: FormEvent) => {
     e.preventDefault();
     if (replySent || sendingReply) return;
@@ -121,6 +180,7 @@ export function ChristmasFinaleScreen({
       }
 
       setReplySent(true);
+      setActivePanel("none");
       confetti({
         particleCount: 35,
         spread: 55,
@@ -190,7 +250,7 @@ export function ChristmasFinaleScreen({
             initial={{ opacity: 0, rotateX: -14, scale: 0.88, y: 20 }}
             animate={{ opacity: 1, rotateX: 0, scale: 1, y: 0 }}
             transition={{ type: "spring", stiffness: 200, damping: 18 }}
-            className="w-full space-y-4"
+            className="w-full space-y-3.5"
           >
             {/* 3D Tilt Surprise Card */}
             <TiltCard3D maxTilt={8}>
@@ -247,6 +307,96 @@ export function ChristmasFinaleScreen({
               </div>
             </TiltCard3D>
 
+            {/* Make a Wish Section */}
+            <div className="rounded-3xl border border-amber-300/35 bg-gradient-to-b from-emerald-950/70 to-black/55 p-4 text-left shadow-[0_14px_38px_rgba(0,0,0,0.4)] backdrop-blur-xl">
+              {wishSent ? (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.92 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="relative flex flex-col items-center overflow-hidden py-2 text-center"
+                >
+                  <motion.div
+                    animate={{ y: [0, -6, 0], rotate: [0, 8, -8, 0] }}
+                    transition={{
+                      duration: 2.8,
+                      repeat: Infinity,
+                      ease: "easeInOut",
+                    }}
+                    className="mb-2 flex h-11 w-11 items-center justify-center rounded-full border border-amber-300/60 bg-amber-400/20 text-amber-300 shadow-[0_0_24px_rgba(245,158,11,0.45)]"
+                  >
+                    <Star className="h-5 w-5 fill-amber-300" />
+                  </motion.div>
+                  <p className="font-serif text-lg font-bold text-amber-50">
+                    Your wish has been sent to the stars ✨
+                  </p>
+                  <p className="mt-1 text-xs text-amber-200/80">
+                    May every blessing find its way to you, {cleanVisitor}.
+                  </p>
+                </motion.div>
+              ) : activePanel !== "wish" ? (
+                <button
+                  type="button"
+                  onClick={() => setActivePanel("wish")}
+                  className="btn-3d-gold shimmer-btn relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-300 px-4 py-3 text-sm font-bold text-slate-950"
+                >
+                  <Sparkles className="h-4 w-4" />
+                  <span>✨ Make Your Christmas Wish</span>
+                </button>
+              ) : (
+                <motion.form
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  onSubmit={handleSendWish}
+                  className="space-y-3"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-amber-200">
+                      Write your secret wish for this season &amp; the new
+                      year...
+                    </span>
+                    <span className="shrink-0 font-mono text-[11px] text-slate-400">
+                      {wishText.length}/500
+                    </span>
+                  </div>
+
+                  <textarea
+                    rows={3}
+                    maxLength={500}
+                    value={wishText}
+                    onChange={(e) => setWishText(e.target.value)}
+                    placeholder="My Christmas wish..."
+                    className="w-full rounded-2xl border border-amber-300/25 bg-black/40 px-3.5 py-2.5 text-sm leading-relaxed text-white placeholder:text-slate-400/75 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/25"
+                  />
+
+                  {wishError && (
+                    <p className="text-xs font-medium text-red-300">
+                      {wishError}
+                    </p>
+                  )}
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setActivePanel("none")}
+                      className="rounded-xl border border-white/15 bg-white/[0.05] px-3.5 py-2.5 text-xs font-semibold text-slate-300 hover:bg-white/[0.1]"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={sendingWish}
+                      className="btn-3d-gold inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 px-4 py-2.5 text-xs font-bold text-slate-950 disabled:opacity-60"
+                    >
+                      <Sparkles className="h-3.5 w-3.5" />
+                      <span>
+                        {sendingWish ? "Sending..." : "Send Wish ✨"}
+                      </span>
+                    </button>
+                  </div>
+                </motion.form>
+              )}
+            </div>
+
             {/* Reply to {sender} Section */}
             <div className="rounded-3xl border border-amber-300/30 bg-white/[0.06] p-4 text-left shadow-[0_12px_36px_rgba(0,0,0,0.35)] backdrop-blur-xl">
               {replySent ? (
@@ -265,10 +415,10 @@ export function ChristmasFinaleScreen({
                     Thank you for sharing the holiday warmth, {cleanVisitor}.
                   </p>
                 </motion.div>
-              ) : !replyOpen ? (
+              ) : activePanel !== "reply" ? (
                 <button
                   type="button"
-                  onClick={() => setReplyOpen(true)}
+                  onClick={() => setActivePanel("reply")}
                   className="shimmer-btn relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl border border-amber-300/40 bg-gradient-to-r from-amber-500/25 via-red-500/20 to-amber-500/25 px-4 py-3 text-sm font-semibold text-amber-100 shadow-[0_0_24px_rgba(245,158,11,0.2)] transition hover:border-amber-300/70 hover:brightness-110 active:scale-[0.98]"
                 >
                   <HeartHandshake className="h-4 w-4 text-amber-300" />
@@ -276,8 +426,8 @@ export function ChristmasFinaleScreen({
                 </button>
               ) : (
                 <motion.form
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
                   onSubmit={handleSendReply}
                   className="space-y-3"
                 >
@@ -310,7 +460,7 @@ export function ChristmasFinaleScreen({
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => setReplyOpen(false)}
+                      onClick={() => setActivePanel("none")}
                       className="rounded-xl border border-white/15 bg-white/[0.05] px-3.5 py-2.5 text-xs font-semibold text-slate-300 hover:bg-white/[0.1]"
                     >
                       Cancel
