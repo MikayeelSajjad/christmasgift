@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { ArrowRight, Eraser, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { TiltCard3D } from "@/components/TiltCard3D";
 import { personalize } from "@/lib/personalize";
 import type { FrostWindowConfig } from "@/lib/types";
 
@@ -286,10 +287,10 @@ export function FrostWindowScreen({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 18 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -16 }}
-      transition={{ duration: 0.4 }}
+      initial={{ opacity: 0, rotateY: 14, scale: 0.94 }}
+      animate={{ opacity: 1, rotateY: 0, scale: 1 }}
+      exit={{ opacity: 0, rotateY: -14, scale: 0.94 }}
+      transition={{ duration: 0.42 }}
       className="flex flex-1 flex-col items-center justify-between px-5 py-4 text-center"
     >
       <div>
@@ -303,63 +304,73 @@ export function FrostWindowScreen({
         </p>
       </div>
 
-      {/* Misty December Window Frame */}
+      {/* 3D Beveled Misty December Window Frame */}
       <div className="relative my-3 w-full">
-        <div
-          ref={containerRef}
-          className="relative h-[320px] w-full overflow-hidden rounded-3xl border-4 border-amber-900/70 bg-slate-900 shadow-[0_20px_50px_rgba(0,0,0,0.5)]"
-        >
-          {/* Underlying Photo or Cozy Pakistani December Night SVG */}
-          {config.revealImageUrl.trim() ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={config.revealImageUrl.trim()}
-              alt={personalize(config.caption, visitorName, senderName)}
-              className="h-full w-full object-cover"
+        <TiltCard3D disabled={!revealed} maxTilt={7}>
+          <div
+            ref={containerRef}
+            className="relative h-[320px] w-full overflow-hidden rounded-3xl border-[5px] border-amber-900/85 bg-slate-900 shadow-[0_24px_55px_rgba(0,0,0,0.6),inset_0_0_24px_rgba(0,0,0,0.65)] ring-1 ring-amber-300/25"
+          >
+            {/* Subtle 3D Glass Reflection Glint */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-tr from-transparent via-white/[0.04] to-white/[0.12]"
             />
-          ) : (
-            <PakistaniDecemberNightSvg />
-          )}
 
-          {/* Winter Fog Canvas Overlay */}
-          <canvas
-            ref={canvasRef}
-            onPointerDown={(e) => {
-              isDrawingRef.current = true;
-              (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
-              eraseAt(e.clientX, e.clientY);
-            }}
-            onPointerMove={(e) => {
-              if (!isDrawingRef.current) return;
-              eraseAt(e.clientX, e.clientY);
-            }}
-            onPointerUp={() => {
-              isDrawingRef.current = false;
-            }}
-            onPointerCancel={() => {
-              isDrawingRef.current = false;
-            }}
-            className={`absolute inset-0 z-10 h-full w-full touch-none select-none transition-opacity duration-700 ${
-              revealed
-                ? "pointer-events-none opacity-0"
-                : "cursor-crosshair opacity-100"
-            }`}
-          />
+            {/* Underlying Photo or Cozy Pakistani December Night SVG */}
+            {config.revealImageUrl.trim() ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={config.revealImageUrl.trim()}
+                alt={personalize(config.caption, visitorName, senderName)}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <PakistaniDecemberNightSvg />
+            )}
 
-          {/* Clear All Helper Pill once 45% wiped */}
-          {!revealed && wipedPct >= 45 && (
-            <motion.button
-              type="button"
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              onClick={() => setRevealed(true)}
-              className="absolute bottom-3 right-3 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-slate-950/75 px-3.5 py-1.5 text-xs font-semibold text-amber-200 backdrop-blur-md transition hover:bg-slate-900"
-            >
-              <Eraser className="h-3.5 w-3.5" />
-              <span>Clear All</span>
-            </motion.button>
-          )}
-        </div>
+            {/* Winter Fog Canvas Overlay */}
+            <canvas
+              ref={canvasRef}
+              onPointerDown={(e) => {
+                isDrawingRef.current = true;
+                (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+                eraseAt(e.clientX, e.clientY);
+              }}
+              onPointerMove={(e) => {
+                if (!isDrawingRef.current) return;
+                eraseAt(e.clientX, e.clientY);
+              }}
+              onPointerUp={() => {
+                isDrawingRef.current = false;
+              }}
+              onPointerCancel={() => {
+                isDrawingRef.current = false;
+              }}
+              className={`absolute inset-0 z-10 h-full w-full touch-none select-none transition-opacity duration-700 ${
+                revealed
+                  ? "pointer-events-none opacity-0"
+                  : "cursor-crosshair opacity-100"
+              }`}
+            />
+
+            {/* Clear All Helper Pill once 45% wiped */}
+            {!revealed && wipedPct >= 45 && (
+              <motion.button
+                type="button"
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                onClick={() => setRevealed(true)}
+                className="absolute bottom-3 right-3 z-30 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-slate-950/80 px-3.5 py-1.5 text-xs font-semibold text-amber-200 backdrop-blur-md transition hover:bg-slate-900"
+              >
+                <Eraser className="h-3.5 w-3.5" />
+                <span>Clear All</span>
+              </motion.button>
+            )}
+          </div>
+          {/* 3D Wooden Window Sill */}
+          <div className="mx-3 h-2.5 rounded-b-xl bg-gradient-to-b from-amber-800 to-amber-950 shadow-[0_8px_18px_rgba(0,0,0,0.5)]" />
+        </TiltCard3D>
 
         {/* Personalized Caption */}
         <motion.p
@@ -376,7 +387,7 @@ export function FrostWindowScreen({
         onClick={onNext}
         className={`inline-flex w-full items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-base font-semibold transition ${
           revealed
-            ? "bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 shadow-[0_10px_28px_rgba(245,158,11,0.35)] hover:brightness-105 active:scale-[0.98]"
+            ? "btn-3d-gold bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950"
             : "cursor-not-allowed border border-white/10 bg-white/[0.06] text-slate-400"
         }`}
       >

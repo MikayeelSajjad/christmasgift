@@ -10,8 +10,8 @@ import {
   type CSSProperties,
 } from "react";
 import { MusicPlayerToggle } from "@/components/MusicPlayerToggle";
-import { SnowfallCanvas } from "@/components/SnowfallCanvas";
 import { StringLights } from "@/components/StringLights";
+import { ThreeBackdrop } from "@/components/ThreeBackdrop";
 import { CheckInScreen } from "@/components/screens/CheckInScreen";
 import { ChristmasFinaleScreen } from "@/components/screens/ChristmasFinaleScreen";
 import { ChristmasLetterScreen } from "@/components/screens/ChristmasLetterScreen";
@@ -151,7 +151,7 @@ export function ChristmasExperience({
           background: `radial-gradient(circle at 50% 0%, rgba(245,158,11,0.16) 0%, transparent 45%), linear-gradient(180deg, var(--xmas-primary) 0%, #0D1F18 55%, #07120E 100%)`,
         }}
       >
-        <SnowfallCanvas intensity={config.general.snowIntensity} />
+        <ThreeBackdrop intensity={config.general.snowIntensity} />
         <StringLights />
 
         {/* Persistent Top Navigation Bar */}
@@ -197,8 +197,8 @@ export function ChristmasExperience({
           </div>
         </header>
 
-        {/* Active Screen Stage */}
-        <div className="relative z-20 flex flex-1 flex-col pb-5">
+        {/* Active Screen Stage (3D Perspective Container) */}
+        <div className="perspective-1200 relative z-20 flex flex-1 flex-col pb-5">
           <AnimatePresence mode="wait">
             {step === 1 && (
               <CheckInScreen

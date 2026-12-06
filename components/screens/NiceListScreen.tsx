@@ -4,6 +4,7 @@ import confetti from "canvas-confetti";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, Award, Fingerprint, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { TiltCard3D } from "@/components/TiltCard3D";
 import { personalize } from "@/lib/personalize";
 import type { NiceListConfig } from "@/lib/types";
 
@@ -93,10 +94,10 @@ export function NiceListScreen({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 18 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -16 }}
-      transition={{ duration: 0.4 }}
+      initial={{ opacity: 0, rotateY: 14, scale: 0.94 }}
+      animate={{ opacity: 1, rotateY: 0, scale: 1 }}
+      exit={{ opacity: 0, rotateY: -14, scale: 0.94 }}
+      transition={{ duration: 0.42 }}
       className="flex flex-1 flex-col items-center justify-center px-5 py-6 text-center"
     >
       <AnimatePresence mode="wait">
@@ -105,7 +106,7 @@ export function NiceListScreen({
             key="scanner"
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.92 }}
+            exit={{ opacity: 0, rotateX: 25, scale: 0.9 }}
             className="flex w-full flex-col items-center"
           >
             <span className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-emerald-300">
@@ -119,29 +120,38 @@ export function NiceListScreen({
 
             <p className="mt-2 text-sm text-slate-300/80">{hintText}</p>
 
-            {/* Interactive Fingerprint-Snowflake Scanner */}
-            <div className="relative my-8 flex items-center justify-center">
-              {/* Outer pulse */}
+            {/* Interactive 3D Layered Scanner Pad */}
+            <div className="perspective-1200 relative my-8 flex items-center justify-center">
               <motion.div
                 animate={{
-                  scale: scanning ? [1, 1.18, 1] : [1, 1.07, 1],
-                  opacity: scanning ? [0.45, 0.75, 0.45] : [0.2, 0.35, 0.2],
+                  scale: scanning ? [1, 1.22, 1] : [1, 1.08, 1],
+                  opacity: scanning ? [0.5, 0.85, 0.5] : [0.22, 0.38, 0.22],
                 }}
                 transition={{ duration: scanning ? 0.8 : 2.2, repeat: Infinity }}
-                className="absolute h-44 w-44 rounded-full bg-amber-400/20 blur-xl"
+                className="absolute h-48 w-48 rounded-full bg-amber-400/25 blur-2xl"
               />
 
-              <button
+              {/* Outer Rotating 3D Orbit Ring */}
+              <motion.div
+                animate={{ rotateZ: 360 }}
+                transition={{ duration: 16, repeat: Infinity, ease: "linear" }}
+                className="pointer-events-none absolute h-44 w-44 rounded-full border border-dashed border-amber-300/30"
+              />
+
+              <motion.button
                 type="button"
                 onPointerDown={handlePointerDown}
                 onPointerUp={handlePointerUpOrLeave}
                 onPointerLeave={handlePointerUpOrLeave}
                 onPointerCancel={handlePointerUpOrLeave}
                 onContextMenu={(e) => e.preventDefault()}
-                aria-label="Hold to scan Nice List status"
-                className="relative flex h-36 w-36 select-none touch-none items-center justify-center overflow-hidden rounded-full border border-amber-300/30 bg-white/[0.06] shadow-[0_0_40px_rgba(245,158,11,0.2)] backdrop-blur-xl transition active:scale-95"
+                whileTap={{ scale: 0.93 }}
+                animate={{
+                  rotateX: scanning ? 8 : 0,
+                }}
+                aria-label="Hold to scan Christmas Spirit status"
+                className="relative flex h-36 w-36 select-none touch-none items-center justify-center overflow-hidden rounded-full border-2 border-amber-300/40 bg-gradient-to-b from-white/[0.12] to-black/50 shadow-[0_18px_40px_rgba(0,0,0,0.6),0_0_40px_rgba(245,158,11,0.25),inset_0_2px_6px_rgba(255,255,255,0.2)] backdrop-blur-xl"
               >
-                {/* SVG Progress Ring */}
                 <svg
                   className="absolute inset-0 h-full w-full -rotate-90"
                   viewBox="0 0 128 128"
@@ -167,7 +177,6 @@ export function NiceListScreen({
                   />
                 </svg>
 
-                {/* Animated Scan Beam */}
                 {scanning && (
                   <motion.div
                     initial={{ top: "8%" }}
@@ -177,67 +186,75 @@ export function NiceListScreen({
                       repeat: Infinity,
                       ease: "easeInOut",
                     }}
-                    className="pointer-events-none absolute left-3 right-3 h-1 rounded-full bg-amber-300 shadow-[0_0_14px_3px_rgba(251,191,36,0.9)]"
+                    className="pointer-events-none absolute left-3 right-3 h-1 rounded-full bg-amber-300 shadow-[0_0_16px_4px_rgba(251,191,36,0.95)]"
                   />
                 )}
 
                 <div className="relative flex flex-col items-center gap-1">
                   <Fingerprint
                     className={`h-14 w-14 transition-colors duration-200 ${
-                      scanning ? "text-amber-300" : "text-amber-100/80"
+                      scanning
+                        ? "text-amber-300 drop-shadow-[0_0_12px_rgba(251,191,36,0.8)]"
+                        : "text-amber-100/85"
                     }`}
                   />
-                  <span className="text-[11px] font-semibold uppercase tracking-widest text-amber-200/80">
+                  <span className="text-[11px] font-semibold uppercase tracking-widest text-amber-200/85">
                     {scanning ? `${Math.round(progress)}%` : "Hold"}
                   </span>
                 </div>
-              </button>
+              </motion.button>
             </div>
           </motion.div>
         ) : (
           <motion.div
             key="certificate"
-            initial={{ opacity: 0, scale: 0.88, y: 16 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ type: "spring", stiffness: 220, damping: 20 }}
+            initial={{ opacity: 0, rotateY: -22, scale: 0.88, y: 16 }}
+            animate={{ opacity: 1, rotateY: 0, scale: 1, y: 0 }}
+            transition={{ type: "spring", stiffness: 200, damping: 18 }}
             className="w-full"
           >
-            {/* Golden Nice List Certificate */}
-            <div className="relative overflow-hidden rounded-3xl border-2 border-amber-300/60 bg-gradient-to-b from-amber-500/20 via-amber-950/55 to-emerald-950/85 p-6 shadow-[0_24px_60px_rgba(245,158,11,0.22)] backdrop-blur-xl">
-              <div className="pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full bg-amber-400/20 blur-2xl" />
+            {/* 3D Tilt Holographic Gold Foil Certificate */}
+            <TiltCard3D maxTilt={11}>
+              <div className="relative overflow-hidden rounded-3xl border-2 border-amber-300/65 bg-gradient-to-b from-amber-500/25 via-amber-950/60 to-emerald-950/90 p-6 shadow-[0_28px_65px_rgba(0,0,0,0.55),0_0_45px_rgba(245,158,11,0.22)] backdrop-blur-xl">
+                <div className="pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full bg-amber-400/25 blur-2xl" />
 
-              <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full border border-amber-300/50 bg-amber-400/20 shadow-[0_0_24px_rgba(245,158,11,0.4)]">
-                <Award className="h-7 w-7 text-amber-300" />
+                <motion.div
+                  animate={{ rotateY: [0, 12, -12, 0] }}
+                  transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
+                  className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full border border-amber-200/70 bg-gradient-to-br from-amber-300/35 to-amber-600/35 shadow-[0_8px_24px_rgba(245,158,11,0.45)]"
+                >
+                  <Award className="h-7 w-7 text-amber-200" />
+                </motion.div>
+
+                <div className="text-[11px] font-bold uppercase tracking-[0.24em] text-amber-300">
+                  {personalize(config.badgeTitle, visitorName, senderName)}
+                </div>
+
+                <h3 className="mt-2 font-serif text-3xl font-bold text-white drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]">
+                  {visitorName}
+                </h3>
+
+                <div className="mx-auto mt-3 inline-block rounded-full border border-emerald-300/40 bg-emerald-500/20 px-3.5 py-1 text-xs font-semibold tracking-wider text-emerald-200 shadow-inner">
+                  {personalize(config.scoreText, visitorName, senderName)}
+                </div>
+
+                <div className="my-5 h-px w-full bg-gradient-to-r from-transparent via-amber-300/45 to-transparent" />
+
+                <p className="font-handwriting text-2xl leading-snug text-amber-100">
+                  {personalize(config.note, visitorName, senderName)}
+                </p>
+
+                <div className="mt-5 flex items-center justify-between text-[11px] uppercase tracking-widest text-amber-200/70">
+                  <span>December 25</span>
+                  <span>Merry Christmas</span>
+                </div>
               </div>
-
-              <div className="text-[11px] font-bold uppercase tracking-[0.24em] text-amber-300">
-                {personalize(config.badgeTitle, visitorName, senderName)}
-              </div>
-
-              <h3 className="mt-2 font-serif text-3xl font-bold text-white">
-                {visitorName}
-              </h3>
-
-              <div className="mx-auto mt-3 inline-block rounded-full border border-emerald-300/35 bg-emerald-500/15 px-3.5 py-1 text-xs font-semibold tracking-wider text-emerald-200">
-                {personalize(config.scoreText, visitorName, senderName)}
-              </div>
-
-              <div className="my-5 h-px w-full bg-gradient-to-r from-transparent via-amber-300/40 to-transparent" />
-
-              <p className="font-handwriting text-2xl leading-snug text-amber-100">
-                {personalize(config.note, visitorName, senderName)}
-              </p>
-
-              <div className="mt-5 flex items-center justify-between text-[11px] uppercase tracking-widest text-amber-200/65">
-                <span>December 25</span>
-                <span>Merry Christmas</span>
-              </div>
-            </div>
+            </TiltCard3D>
 
             <button
               type="button"
               onClick={onNext}
-              className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-400 px-6 py-3.5 text-base font-semibold text-slate-950 shadow-[0_10px_28px_rgba(245,158,11,0.35)] transition hover:brightness-105 active:scale-[0.98]"
+              className="btn-3d-gold mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-400 px-6 py-3.5 text-base font-semibold text-slate-950"
             >
               <span>Light Up the Tree</span>
               <ArrowRight className="h-4 w-4" />

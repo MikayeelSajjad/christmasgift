@@ -3,6 +3,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, FastForward, MailOpen } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { TiltCard3D } from "@/components/TiltCard3D";
 import { personalize } from "@/lib/personalize";
 import type { LetterConfig } from "@/lib/types";
 
@@ -19,6 +20,7 @@ export function ChristmasLetterScreen({
   senderName,
   onNext,
 }: ChristmasLetterScreenProps) {
+  const [flapOpening, setFlapOpening] = useState(false);
   const [opened, setOpened] = useState(false);
   const [charCount, setCharCount] = useState(0);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
@@ -57,7 +59,11 @@ export function ChristmasLetterScreen({
   }, [charCount, opened]);
 
   const handleOpenEnvelope = () => {
-    setOpened(true);
+    if (flapOpening || opened) return;
+    setFlapOpening(true);
+    setTimeout(() => {
+      setOpened(true);
+    }, 520);
   };
 
   const handleSkip = () => {
@@ -66,10 +72,10 @@ export function ChristmasLetterScreen({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 18 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -16 }}
-      transition={{ duration: 0.4 }}
+      initial={{ opacity: 0, rotateY: 14, scale: 0.94 }}
+      animate={{ opacity: 1, rotateY: 0, scale: 1 }}
+      exit={{ opacity: 0, rotateY: -14, scale: 0.94 }}
+      transition={{ duration: 0.42 }}
       className="flex flex-1 flex-col items-center justify-center px-5 py-4 text-center"
     >
       <h2 className="mb-4 font-serif text-2xl font-bold text-amber-50 sm:text-[27px]">
@@ -82,142 +88,172 @@ export function ChristmasLetterScreen({
             key="envelope"
             initial={{ opacity: 0, scale: 0.94 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 1.05, y: -18 }}
-            transition={{ duration: 0.35 }}
+            exit={{ opacity: 0, scale: 1.06, y: -18 }}
+            transition={{ duration: 0.32 }}
             className="flex w-full flex-col items-center py-6"
           >
-            {/* Crimson Envelope with Golden Wax Seal */}
-            <motion.button
-              type="button"
-              onClick={handleOpenEnvelope}
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.97 }}
-              className="group relative h-56 w-full max-w-[330px] overflow-hidden rounded-2xl border border-amber-300/35 bg-gradient-to-br from-[#991B1B] via-[#7F1D1D] to-[#581111] shadow-[0_24px_55px_rgba(0,0,0,0.5)] focus:outline-none"
-              aria-label="Open Christmas letter envelope"
-            >
-              {/* Envelope Top Flap */}
-              <svg
-                viewBox="0 0 330 140"
-                className="pointer-events-none absolute top-0 left-0 w-full"
-                preserveAspectRatio="none"
+            {/* True 3D Crimson Envelope with Hinged Flap */}
+            <TiltCard3D maxTilt={10} disabled={flapOpening}>
+              <motion.button
+                type="button"
+                onClick={handleOpenEnvelope}
+                whileTap={{ scale: 0.97 }}
+                className="preserve-3d group relative mx-auto block h-56 w-full max-w-[330px] rounded-2xl border border-amber-300/40 bg-gradient-to-br from-[#991B1B] via-[#7F1D1D] to-[#581111] shadow-[0_28px_60px_rgba(0,0,0,0.6)] focus:outline-none"
+                aria-label="Open Christmas letter envelope"
               >
-                <polygon
-                  points="0,0 330,0 165,126"
-                  fill="#B91C1C"
-                  stroke="rgba(253, 230, 138, 0.35)"
-                  strokeWidth="1.5"
+                {/* Inner Gold Foil Pocket Preview */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-3 top-2 h-24 rounded-t-xl bg-gradient-to-b from-[#FEF3C7] to-[#FDE68A] opacity-90 shadow-inner"
                 />
-              </svg>
 
-              {/* Envelope Bottom Fold Lines */}
-              <svg
-                viewBox="0 0 330 224"
-                className="pointer-events-none absolute inset-0 h-full w-full"
-                preserveAspectRatio="none"
-              >
-                <line
-                  x1="0"
-                  y1="224"
-                  x2="132"
-                  y2="112"
-                  stroke="rgba(253, 230, 138, 0.22)"
-                  strokeWidth="1.5"
-                />
-                <line
-                  x1="330"
-                  y1="224"
-                  x2="198"
-                  y2="112"
-                  stroke="rgba(253, 230, 138, 0.22)"
-                  strokeWidth="1.5"
-                />
-              </svg>
+                {/* Envelope Front Pocket Overlay */}
+                <svg
+                  viewBox="0 0 330 224"
+                  className="pointer-events-none absolute inset-0 z-10 h-full w-full rounded-2xl"
+                  preserveAspectRatio="none"
+                >
+                  <polygon
+                    points="0,224 0,48 165,132 330,48 330,224"
+                    fill="#881313"
+                    stroke="rgba(253, 230, 138, 0.25)"
+                    strokeWidth="1.5"
+                  />
+                  <line
+                    x1="0"
+                    y1="224"
+                    x2="132"
+                    y2="112"
+                    stroke="rgba(253, 230, 138, 0.28)"
+                    strokeWidth="1.5"
+                  />
+                  <line
+                    x1="330"
+                    y1="224"
+                    x2="198"
+                    y2="112"
+                    stroke="rgba(253, 230, 138, 0.28)"
+                    strokeWidth="1.5"
+                  />
+                </svg>
 
-              {/* Golden Star Wax Seal */}
-              <div className="relative z-10 flex h-full flex-col items-center justify-center pt-5">
+                {/* Hinged 3D Top Flap */}
                 <motion.div
-                  animate={{ scale: [1, 1.06, 1] }}
-                  transition={{
-                    duration: 2.2,
-                    repeat: Infinity,
-                    ease: "easeInOut",
+                  initial={{ rotateX: 0 }}
+                  animate={{ rotateX: flapOpening ? 168 : 0 }}
+                  transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                  style={{
+                    transformOrigin: "top center",
+                    transformStyle: "preserve-3d",
                   }}
-                  className="relative flex h-20 w-20 flex-col items-center justify-center rounded-full border-2 border-amber-200/80 bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 text-amber-950 shadow-[0_8px_24px_rgba(245,158,11,0.5)]"
+                  className="pointer-events-none absolute top-0 left-0 right-0 z-20 h-32"
                 >
                   <svg
-                    viewBox="0 0 64 64"
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 h-full w-full opacity-20"
+                    viewBox="0 0 330 140"
+                    className="h-full w-full drop-shadow-[0_6px_12px_rgba(0,0,0,0.4)]"
+                    preserveAspectRatio="none"
                   >
                     <polygon
-                      points="32,6 38,24 57,24 42,35 48,54 32,43 16,54 22,35 7,24 26,24"
-                      fill="#451A03"
+                      points="0,0 330,0 165,126"
+                      fill="#B91C1C"
+                      stroke="rgba(253, 230, 138, 0.4)"
+                      strokeWidth="1.5"
                     />
                   </svg>
-                  <span className="relative text-[9px] font-bold uppercase tracking-widest">
-                    To:
-                  </span>
-                  <span className="relative max-w-[64px] truncate font-serif text-sm font-bold">
-                    {visitorName}
-                  </span>
                 </motion.div>
 
-                <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-black/30 px-3.5 py-1 text-xs font-medium text-amber-100/90 backdrop-blur-sm">
-                  <MailOpen className="h-3.5 w-3.5 text-amber-300" />
-                  {personalize(config.tapHint, visitorName, senderName)}
-                </span>
-              </div>
-            </motion.button>
+                {/* Raised 3D Golden Star Wax Seal */}
+                <div className="relative z-30 flex h-full flex-col items-center justify-center pt-5">
+                  <motion.div
+                    animate={
+                      flapOpening
+                        ? { scale: 1.25, opacity: 0, y: -20 }
+                        : { scale: [1, 1.06, 1], opacity: 1, y: 0 }
+                    }
+                    transition={{
+                      duration: flapOpening ? 0.3 : 2.2,
+                      repeat: flapOpening ? 0 : Infinity,
+                      ease: "easeInOut",
+                    }}
+                    className="relative flex h-20 w-20 flex-col items-center justify-center rounded-full border-2 border-amber-200/85 bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 text-amber-950 shadow-[0_10px_28px_rgba(245,158,11,0.55),inset_0_2px_4px_rgba(255,255,255,0.65)]"
+                  >
+                    <svg
+                      viewBox="0 0 64 64"
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 h-full w-full opacity-22"
+                    >
+                      <polygon
+                        points="32,6 38,24 57,24 42,35 48,54 32,43 16,54 22,35 7,24 26,24"
+                        fill="#451A03"
+                      />
+                    </svg>
+                    <span className="relative text-[9px] font-bold uppercase tracking-widest">
+                      To:
+                    </span>
+                    <span className="relative max-w-[64px] truncate font-serif text-sm font-bold">
+                      {visitorName}
+                    </span>
+                  </motion.div>
+
+                  <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-black/35 px-3.5 py-1 text-xs font-medium text-amber-100/95 backdrop-blur-sm">
+                    <MailOpen className="h-3.5 w-3.5 text-amber-300" />
+                    {personalize(config.tapHint, visitorName, senderName)}
+                  </span>
+                </div>
+              </motion.button>
+            </TiltCard3D>
           </motion.div>
         ) : (
           <motion.div
             key="stationery"
-            initial={{ opacity: 0, y: 40, scale: 0.94 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
+            initial={{ opacity: 0, y: 45, rotateX: 16, scale: 0.92 }}
+            animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
             transition={{ type: "spring", stiffness: 180, damping: 20 }}
             className="flex w-full flex-col"
           >
-            {/* Festive Parchment Letter Card */}
-            <div className="relative rounded-3xl border-2 border-amber-300/45 bg-gradient-to-b from-[#FFFDF7] to-[#FEF3C7] p-5 text-left text-stone-800 shadow-[0_24px_60px_rgba(0,0,0,0.48)]">
-              <div className="mb-3 flex items-center justify-between border-b border-amber-900/15 pb-2.5">
-                <span className="font-serif text-lg font-bold text-red-800">
-                  {personalizedGreeting}
-                </span>
-                {!typingDone && (
-                  <button
-                    type="button"
-                    onClick={handleSkip}
-                    className="inline-flex items-center gap-1 rounded-full bg-amber-900/10 px-2.5 py-1 text-[11px] font-semibold text-amber-900 transition hover:bg-amber-900/20"
-                  >
-                    <FastForward className="h-3 w-3" />
-                    <span>Tap to skip</span>
-                  </button>
-                )}
-              </div>
-
-              <div
-                ref={scrollContainerRef}
-                className="letter-scroll h-[265px] overflow-y-auto pr-1"
-              >
-                <p className="whitespace-pre-line font-handwriting text-[23px] leading-[1.38] text-stone-800">
-                  {personalizedBody.slice(0, charCount)}
+            {/* 3D Tilt Parchment Letter Card */}
+            <TiltCard3D maxTilt={5}>
+              <div className="relative rounded-3xl border-2 border-amber-300/50 bg-gradient-to-b from-[#FFFDF7] to-[#FEF3C7] p-5 text-left text-stone-800 shadow-[0_28px_65px_rgba(0,0,0,0.55)]">
+                <div className="mb-3 flex items-center justify-between border-b border-amber-900/15 pb-2.5">
+                  <span className="font-serif text-lg font-bold text-red-800">
+                    {personalizedGreeting}
+                  </span>
                   {!typingDone && (
-                    <span className="ml-0.5 inline-block h-5 w-0.5 animate-pulse bg-red-700 align-middle" />
+                    <button
+                      type="button"
+                      onClick={handleSkip}
+                      className="inline-flex items-center gap-1 rounded-full bg-amber-900/10 px-2.5 py-1 text-[11px] font-semibold text-amber-900 transition hover:bg-amber-900/20"
+                    >
+                      <FastForward className="h-3 w-3" />
+                      <span>Tap to skip</span>
+                    </button>
                   )}
-                </p>
+                </div>
 
-                {typingDone && (
-                  <motion.p
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.45 }}
-                    className="mt-5 font-handwriting text-2xl font-bold text-red-800"
-                  >
-                    {personalizedSignature}
-                  </motion.p>
-                )}
+                <div
+                  ref={scrollContainerRef}
+                  className="letter-scroll h-[265px] overflow-y-auto pr-1"
+                >
+                  <p className="whitespace-pre-line font-handwriting text-[23px] leading-[1.38] text-stone-800">
+                    {personalizedBody.slice(0, charCount)}
+                    {!typingDone && (
+                      <span className="ml-0.5 inline-block h-5 w-0.5 animate-pulse bg-red-700 align-middle" />
+                    )}
+                  </p>
+
+                  {typingDone && (
+                    <motion.p
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.45 }}
+                      className="mt-5 font-handwriting text-2xl font-bold text-red-800"
+                    >
+                      {personalizedSignature}
+                    </motion.p>
+                  )}
+                </div>
               </div>
-            </div>
+            </TiltCard3D>
 
             <button
               type="button"
@@ -225,7 +261,7 @@ export function ChristmasLetterScreen({
               onClick={onNext}
               className={`mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-base font-semibold transition ${
                 typingDone
-                  ? "bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 shadow-[0_10px_28px_rgba(245,158,11,0.35)] hover:brightness-105 active:scale-[0.98]"
+                  ? "btn-3d-gold bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950"
                   : "cursor-not-allowed border border-white/10 bg-white/[0.06] text-slate-400"
               }`}
             >

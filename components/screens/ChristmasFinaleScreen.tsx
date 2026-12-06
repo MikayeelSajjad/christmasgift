@@ -7,11 +7,14 @@ import {
   ExternalLink,
   Gift,
   HeartHandshake,
+  Rotate3d,
   RotateCcw,
   Send,
   UserPlus,
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import { TiltCard3D } from "@/components/TiltCard3D";
+import { ThreeGiftBox } from "@/components/three/ThreeGiftBox";
 import { personalize } from "@/lib/personalize";
 import type { FinaleConfig } from "@/lib/types";
 
@@ -38,6 +41,7 @@ export function ChristmasFinaleScreen({
   onReplay,
   onResetName,
 }: ChristmasFinaleScreenProps) {
+  const [openingBox, setOpeningBox] = useState(false);
   const [unwrapped, setUnwrapped] = useState(false);
   const [replyOpen, setReplyOpen] = useState(false);
   const [replyMessage, setReplyMessage] = useState("");
@@ -49,8 +53,8 @@ export function ChristmasFinaleScreen({
   const cleanVisitor = visitorName.trim() || "Friend";
 
   const handleUnwrap = () => {
-    if (unwrapped) return;
-    setUnwrapped(true);
+    if (openingBox || unwrapped) return;
+    setOpeningBox(true);
 
     const colors = ["#DC2626", "#F59E0B", "#FFFFFF", "#FDE68A"];
     confetti({
@@ -76,6 +80,10 @@ export function ChristmasFinaleScreen({
         colors,
       });
     }, 220);
+
+    setTimeout(() => {
+      setUnwrapped(true);
+    }, 520);
   };
 
   const handleSendReply = async (e: FormEvent) => {
@@ -132,10 +140,10 @@ export function ChristmasFinaleScreen({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 18 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -16 }}
-      transition={{ duration: 0.4 }}
+      initial={{ opacity: 0, rotateY: 14, scale: 0.94 }}
+      animate={{ opacity: 1, rotateY: 0, scale: 1 }}
+      exit={{ opacity: 0, rotateY: -14, scale: 0.94 }}
+      transition={{ duration: 0.42 }}
       className="flex flex-1 flex-col items-center justify-center px-5 py-4 text-center"
     >
       <AnimatePresence mode="wait">
@@ -146,174 +154,98 @@ export function ChristmasFinaleScreen({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 1.15 }}
             transition={{ duration: 0.3 }}
-            className="flex w-full flex-col items-center py-6"
+            className="flex w-full flex-col items-center py-4"
           >
             <h2 className="font-serif text-2xl font-bold text-amber-50 sm:text-[28px]">
               {personalize(config.heading, cleanVisitor, cleanSender)}
             </h2>
 
-            <p className="mt-2 text-sm text-amber-200/80">
-              {personalize(config.tapHint, cleanVisitor, cleanSender)}
+            <p className="mt-2 inline-flex items-center gap-1.5 text-sm text-amber-200/85">
+              <Rotate3d className="h-4 w-4 text-amber-300" />
+              <span>
+                {personalize(config.tapHint, cleanVisitor, cleanSender)}
+              </span>
             </p>
 
-            {/* Bouncing Gift Box */}
-            <motion.button
-              type="button"
-              onClick={handleUnwrap}
-              animate={{ y: [0, -10, 0], rotate: [0, -1.5, 1.5, 0] }}
-              transition={{
-                duration: 2.2,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-              whileTap={{ scale: 0.92 }}
-              className="relative mt-8 flex flex-col items-center focus:outline-none"
-              aria-label={`Unwrap ${cleanVisitor}'s present`}
-            >
-              <div className="absolute -inset-6 rounded-full bg-amber-400/20 blur-2xl" />
-
-              <svg
-                viewBox="0 0 200 200"
-                className="relative h-48 w-48 drop-shadow-[0_24px_38px_rgba(0,0,0,0.5)]"
+            {/* Interactive 3D WebGL Gift Box */}
+            <div className="relative mt-5 flex flex-col items-center">
+              <div className="pointer-events-none absolute inset-2 rounded-full bg-amber-400/20 blur-2xl" />
+              <ThreeGiftBox
+                unwrapped={openingBox}
+                onTapGift={handleUnwrap}
+                ariaLabel={`Unwrap ${cleanVisitor}'s 3D present`}
+              />
+              <button
+                type="button"
+                onClick={handleUnwrap}
+                className="btn-3d-crimson mt-2 rounded-full bg-gradient-to-r from-red-600 to-amber-500 px-5 py-2 text-xs font-semibold text-white"
               >
-                {/* Ribbon Bow */}
-                <path
-                  d="M100 54 C76 26, 46 38, 66 58 C78 68, 96 62, 100 54 Z"
-                  fill="#F59E0B"
-                  stroke="#FDE68A"
-                  strokeWidth="2"
-                />
-                <path
-                  d="M100 54 C124 26, 154 38, 134 58 C122 68, 104 62, 100 54 Z"
-                  fill="#F59E0B"
-                  stroke="#FDE68A"
-                  strokeWidth="2"
-                />
-                <circle cx="100" cy="56" r="9" fill="#FDE047" />
-
-                {/* Gift Lid */}
-                <rect
-                  x="30"
-                  y="58"
-                  width="140"
-                  height="28"
-                  rx="8"
-                  fill="#DC2626"
-                  stroke="#991B1B"
-                  strokeWidth="2"
-                />
-                <rect x="90" y="58" width="20" height="28" fill="#F59E0B" />
-
-                {/* Gift Box Body */}
-                <rect
-                  x="38"
-                  y="86"
-                  width="124"
-                  height="90"
-                  rx="10"
-                  fill="#B91C1C"
-                  stroke="#7F1D1D"
-                  strokeWidth="2"
-                />
-                <rect x="90" y="86" width="20" height="90" fill="#F59E0B" />
-                <rect x="38" y="122" width="124" height="16" fill="#F59E0B" />
-
-                {/* Gift Tag */}
-                <g transform="translate(116, 86) rotate(10)">
-                  <rect
-                    x="0"
-                    y="0"
-                    width="58"
-                    height="32"
-                    rx="6"
-                    fill="#FFFBEB"
-                    stroke="#D97706"
-                    strokeWidth="2"
-                  />
-                  <text
-                    x="29"
-                    y="13"
-                    textAnchor="middle"
-                    fontSize="8"
-                    fontWeight="700"
-                    fill="#92400E"
-                  >
-                    FOR
-                  </text>
-                  <text
-                    x="29"
-                    y="25"
-                    textAnchor="middle"
-                    fontSize="10"
-                    fontWeight="700"
-                    fill="#991B1B"
-                  >
-                    {cleanVisitor.slice(0, 9)}
-                  </text>
-                </g>
-              </svg>
-            </motion.button>
+                Open {cleanVisitor}&apos;s Gift 🎁
+              </button>
+            </div>
           </motion.div>
         ) : (
           <motion.div
             key="unwrapped-finale"
-            initial={{ opacity: 0, scale: 0.85, y: 18 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ type: "spring", stiffness: 210, damping: 19 }}
+            initial={{ opacity: 0, rotateX: -14, scale: 0.88, y: 20 }}
+            animate={{ opacity: 1, rotateX: 0, scale: 1, y: 0 }}
+            transition={{ type: "spring", stiffness: 200, damping: 18 }}
             className="w-full space-y-4"
           >
-            {/* Surprise Card */}
-            <div className="relative overflow-hidden rounded-3xl border-2 border-amber-300/45 bg-gradient-to-b from-red-950/60 via-emerald-950/80 to-black/75 p-5 shadow-[0_24px_60px_rgba(0,0,0,0.5)] backdrop-blur-xl">
-              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-amber-300/40 bg-amber-400/20 text-amber-300">
-                <Gift className="h-6 w-6" />
-              </div>
-
-              <h2 className="font-serif text-3xl font-bold leading-tight text-amber-50">
-                {personalize(config.title, cleanVisitor, cleanSender)}
-              </h2>
-
-              <p className="mt-3 text-sm leading-relaxed text-slate-200/90">
-                {personalize(config.message, cleanVisitor, cleanSender)}
-              </p>
-
-              {mediaUrl && (
-                <div className="mt-4 overflow-hidden rounded-2xl border border-white/15 bg-black/40">
-                  {isVideoUrl(mediaUrl) ? (
-                    <video
-                      src={mediaUrl}
-                      controls
-                      playsInline
-                      className="max-h-52 w-full object-cover"
-                    />
-                  ) : (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={mediaUrl}
-                      alt={personalize(
-                        config.title,
-                        cleanVisitor,
-                        cleanSender
-                      )}
-                      className="max-h-52 w-full object-cover"
-                    />
-                  )}
+            {/* 3D Tilt Surprise Card */}
+            <TiltCard3D maxTilt={8}>
+              <div className="relative overflow-hidden rounded-3xl border-2 border-amber-300/50 bg-gradient-to-b from-red-950/65 via-emerald-950/85 to-black/80 p-5 shadow-[0_28px_65px_rgba(0,0,0,0.6)] backdrop-blur-xl">
+                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-amber-300/50 bg-amber-400/20 text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.35)]">
+                  <Gift className="h-6 w-6" />
                 </div>
-              )}
 
-              {ctaLabel && ctaUrl && (
-                <a
-                  href={ctaUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-400 px-5 py-3 text-sm font-semibold text-slate-950 shadow-lg transition hover:brightness-105"
-                >
-                  <span>
-                    {personalize(ctaLabel, cleanVisitor, cleanSender)}
-                  </span>
-                  <ExternalLink className="h-4 w-4" />
-                </a>
-              )}
-            </div>
+                <h2 className="font-serif text-3xl font-bold leading-tight text-amber-50">
+                  {personalize(config.title, cleanVisitor, cleanSender)}
+                </h2>
+
+                <p className="mt-3 text-sm leading-relaxed text-slate-200/90">
+                  {personalize(config.message, cleanVisitor, cleanSender)}
+                </p>
+
+                {mediaUrl && (
+                  <div className="mt-4 overflow-hidden rounded-2xl border border-white/15 bg-black/40">
+                    {isVideoUrl(mediaUrl) ? (
+                      <video
+                        src={mediaUrl}
+                        controls
+                        playsInline
+                        className="max-h-52 w-full object-cover"
+                      />
+                    ) : (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={mediaUrl}
+                        alt={personalize(
+                          config.title,
+                          cleanVisitor,
+                          cleanSender
+                        )}
+                        className="max-h-52 w-full object-cover"
+                      />
+                    )}
+                  </div>
+                )}
+
+                {ctaLabel && ctaUrl && (
+                  <a
+                    href={ctaUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-3d-gold mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-400 px-5 py-3 text-sm font-semibold text-slate-950"
+                  >
+                    <span>
+                      {personalize(ctaLabel, cleanVisitor, cleanSender)}
+                    </span>
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                )}
+              </div>
+            </TiltCard3D>
 
             {/* Reply to {sender} Section */}
             <div className="rounded-3xl border border-amber-300/30 bg-white/[0.06] p-4 text-left shadow-[0_12px_36px_rgba(0,0,0,0.35)] backdrop-blur-xl">
@@ -386,7 +318,7 @@ export function ChristmasFinaleScreen({
                     <button
                       type="submit"
                       disabled={sendingReply}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 px-4 py-2.5 text-xs font-semibold text-slate-950 shadow-md transition hover:brightness-105 disabled:opacity-60"
+                      className="btn-3d-gold inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 px-4 py-2.5 text-xs font-semibold text-slate-950 disabled:opacity-60"
                     >
                       <Send className="h-3.5 w-3.5" />
                       <span>

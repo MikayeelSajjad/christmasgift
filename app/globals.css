@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --xmas-primary: #0b1914;
+  --xmas-primary: #0a1914;
   --xmas-accent: #f59e0b;
   --xmas-crimson: #dc2626;
 }
@@ -14,11 +14,24 @@
 
 html,
 body {
-  background-color: #07120e;
+  background-color: #060f0c;
   color: #f8fafc;
   font-family: var(--font-sans);
   overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
+}
+
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 @keyframes twinkle {
@@ -72,6 +85,30 @@ body {
     transparent
   );
   animation: shimmerSweep 3.2s ease-in-out infinite;
+}
+
+.btn-3d-gold {
+  box-shadow: 0 5px 0 #b45309, 0 12px 28px rgba(245, 158, 11, 0.35);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+}
+.btn-3d-gold:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+.btn-3d-gold:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #b45309, 0 6px 16px rgba(245, 158, 11, 0.28);
+}
+
+.btn-3d-crimson {
+  box-shadow: 0 5px 0 #7f1d1d, 0 14px 30px rgba(220, 38, 38, 0.4);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+}
+.btn-3d-crimson:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+.btn-3d-crimson:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #7f1d1d, 0 6px 16px rgba(220, 38, 38, 0.3);
 }
 
 /* Custom subtle scrollbar for the letter card */
