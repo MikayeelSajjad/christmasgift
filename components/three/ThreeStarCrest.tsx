@@ -93,23 +93,40 @@ export function ThreeStarCrest() {
     rootGroup.add(subStarMesh);
     disposables.push(subStarGeo, subStarMat);
 
-    // Dual Counter-Rotating Celestial 3D Rings
+    // Dual + Third Counter-Rotating Celestial 3D Astrolabe Rings
     const ringGeo = new THREE.TorusGeometry(1.56, 0.042, 16, 72);
-    const innerRingGeo = new THREE.TorusGeometry(1.82, 0.024, 14, 72);
+    const innerRingGeo = new THREE.TorusGeometry(1.82, 0.025, 14, 72);
+    const thirdRingGeo = new THREE.TorusGeometry(1.36, 0.018, 12, 64);
     const ringMat = new THREE.MeshStandardMaterial({
       color: "#FDE68A",
       emissive: "#D97706",
-      emissiveIntensity: 0.4,
+      emissiveIntensity: 0.45,
       metalness: 0.92,
-      roughness: 0.15,
+      roughness: 0.14,
     });
     const ringMesh = new THREE.Mesh(ringGeo, ringMat);
     ringMesh.rotation.x = 0.45;
     const outerRingMesh = new THREE.Mesh(innerRingGeo, ringMat);
     outerRingMesh.rotation.y = 0.65;
     outerRingMesh.rotation.x = -0.5;
-    rootGroup.add(ringMesh, outerRingMesh);
-    disposables.push(ringGeo, innerRingGeo, ringMat);
+    const thirdRingMesh = new THREE.Mesh(thirdRingGeo, ringMat);
+    thirdRingMesh.rotation.y = -0.7;
+    thirdRingMesh.rotation.x = 0.7;
+    rootGroup.add(ringMesh, outerRingMesh, thirdRingMesh);
+    disposables.push(ringGeo, innerRingGeo, thirdRingGeo, ringMat);
+
+    // Glowing Crystal Core Sphere inside Star Center
+    const coreGeo = new THREE.SphereGeometry(0.24, 18, 18);
+    const coreMat = new THREE.MeshStandardMaterial({
+      color: "#FFFBEB",
+      emissive: "#FDE047",
+      emissiveIntensity: 1.15,
+      metalness: 0.2,
+      roughness: 0.1,
+    });
+    const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+    rootGroup.add(coreMesh);
+    disposables.push(coreGeo, coreMat);
 
     // Orbiting Fairy-Light Spheres & Faceted Gem Diamonds
     const orbGroup = new THREE.Group();
@@ -189,12 +206,14 @@ export function ThreeStarCrest() {
           (Math.sin(t * 0.8) * 0.16 - rootGroup.rotation.x) * 0.04;
       }
 
-      rootGroup.position.y = Math.sin(t * 1.6) * 0.11;
-      orbGroup.rotation.z = t * 0.48;
-      orbGroup.rotation.x = Math.sin(t * 0.7) * 0.25;
-      ringMesh.rotation.y = t * 0.45;
-      outerRingMesh.rotation.z = -t * 0.35;
-      subStarMesh.rotation.z = Math.PI / 4 + Math.sin(t * 0.9) * 0.15;
+      rootGroup.position.y = Math.sin(t * 1.6) * 0.12;
+      orbGroup.rotation.z = t * 0.55;
+      orbGroup.rotation.x = Math.sin(t * 0.7) * 0.28;
+      ringMesh.rotation.y = t * 0.5;
+      outerRingMesh.rotation.z = -t * 0.38;
+      thirdRingMesh.rotation.x = t * 0.42;
+      coreMesh.scale.setScalar(1 + Math.sin(t * 3.2) * 0.12);
+      subStarMesh.rotation.z = Math.PI / 4 + Math.sin(t * 0.9) * 0.18;
 
       renderer?.render(scene, camera);
       rafId = requestAnimationFrame(animate);

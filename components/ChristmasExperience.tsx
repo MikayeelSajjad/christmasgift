@@ -146,20 +146,31 @@ export function ChristmasExperience({
       {/* Subtle outer desktop ambiance */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 opacity-60"
+        className="pointer-events-none fixed inset-0 opacity-75"
         style={{
           background:
-            "radial-gradient(circle at 50% 20%, rgba(245,158,11,0.12), transparent 55%), radial-gradient(circle at 20% 80%, rgba(220,38,38,0.12), transparent 50%)",
+            "radial-gradient(circle at 50% 20%, rgba(245,158,11,0.16), transparent 55%), radial-gradient(circle at 20% 80%, rgba(220,38,38,0.14), transparent 50%)",
         }}
       />
 
       {/* Mobile-First Centered Frame */}
       <main
-        className="relative flex min-h-[100dvh] w-full max-w-[430px] flex-col overflow-hidden shadow-[0_0_80px_rgba(0,0,0,0.8)] sm:border-x sm:border-white/10"
+        className="relative flex min-h-[100dvh] w-full max-w-[430px] flex-col overflow-hidden shadow-[0_0_90px_rgba(0,0,0,0.85)] sm:border-x sm:border-white/10"
         style={{
-          background: `radial-gradient(circle at 50% 0%, rgba(245,158,11,0.16) 0%, transparent 45%), linear-gradient(180deg, var(--xmas-primary) 0%, #0D1F18 55%, #07120E 100%)`,
+          background: `radial-gradient(circle at 50% 0%, rgba(245,158,11,0.18) 0%, transparent 45%), linear-gradient(180deg, var(--xmas-primary) 0%, #0D1F18 55%, #07120E 100%)`,
         }}
       >
+        {/* Animated 3D Aurora Glows */}
+        <div
+          aria-hidden="true"
+          className="animate-aurora pointer-events-none absolute -top-12 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-amber-400/15 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="animate-aurora pointer-events-none absolute bottom-12 -right-12 h-56 w-56 rounded-full bg-emerald-400/10 blur-3xl"
+          style={{ animationDelay: "2.5s" }}
+        />
+
         <ThreeBackdrop intensity={config.general.snowIntensity} />
         <StringLights />
 

@@ -47,12 +47,29 @@ function PakistaniDecemberNightSvg() {
         stroke="#78350F"
         strokeWidth="6"
       />
-      {/* Stars in December sky */}
+      {/* Stars in December sky + Animated Shooting Star */}
       <circle cx="118" cy="78" r="1.5" fill="#FFFBEB" opacity="0.85" />
       <circle cx="144" cy="54" r="1.3" fill="#FDE68A" opacity="0.8" />
       <circle cx="232" cy="66" r="1.6" fill="#FFFBEB" opacity="0.85" />
       <circle cx="248" cy="108" r="1.4" fill="#FDE68A" opacity="0.75" />
       <circle cx="112" cy="134" r="1.4" fill="#FFFBEB" opacity="0.75" />
+      <motion.line
+        x1="108"
+        y1="52"
+        x2="132"
+        y2="64"
+        stroke="#FEF08A"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        initial={{ x: -10, y: -6, opacity: 0 }}
+        animate={{ x: [0, 125], y: [0, 52], opacity: [0, 0.95, 0] }}
+        transition={{
+          duration: 1.4,
+          repeat: Infinity,
+          repeatDelay: 4.5,
+          ease: "easeOut",
+        }}
+      />
 
       {/* Glowing Golden Christmas Star outside window */}
       <motion.circle

@@ -194,27 +194,56 @@ export function ThreeGiftBox({
       orbitStars.push(m);
     }
 
-    // 3D Spark Burst Particles Released When Unwrapping
-    const sparkCount = 64;
+    // Volumetric Golden Light Beam Shooting Upward When Box Opens
+    const beamGeo = new THREE.ConeGeometry(1.35, 3.2, 28, 1, true);
+    const beamMat = new THREE.MeshBasicMaterial({
+      color: "#FDE047",
+      transparent: true,
+      opacity: 0,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const lightBeam = new THREE.Mesh(beamGeo, beamMat);
+    lightBeam.position.y = 1.65;
+    lightBeam.rotation.x = Math.PI;
+    scene.add(lightBeam);
+    disposables.push(beamGeo, beamMat);
+
+    // Multi-Color 3D Spark Burst Particles Released When Unwrapping
+    const sparkCount = 88;
     const sparkPos = new Float32Array(sparkCount * 3);
+    const sparkColors = new Float32Array(sparkCount * 3);
     const sparkVel: Array<{ vx: number; vy: number; vz: number }> = [];
+    const burstPalette = [
+      new THREE.Color("#FDE047"),
+      new THREE.Color("#EF4444"),
+      new THREE.Color("#10B981"),
+      new THREE.Color("#FFFFFF"),
+    ];
+
     for (let i = 0; i < sparkCount; i++) {
       sparkPos[i * 3] = 0;
       sparkPos[i * 3 + 1] = 0.4;
       sparkPos[i * 3 + 2] = 0;
       const theta = Math.random() * Math.PI * 2;
-      const speed = 0.04 + Math.random() * 0.08;
+      const speed = 0.045 + Math.random() * 0.095;
       sparkVel.push({
         vx: Math.cos(theta) * speed,
-        vy: 0.06 + Math.random() * 0.11,
+        vy: 0.07 + Math.random() * 0.13,
         vz: Math.sin(theta) * speed,
       });
+      const c = burstPalette[i % burstPalette.length];
+      sparkColors[i * 3] = c.r;
+      sparkColors[i * 3 + 1] = c.g;
+      sparkColors[i * 3 + 2] = c.b;
     }
     const sparkGeo = new THREE.BufferGeometry();
     sparkGeo.setAttribute("position", new THREE.BufferAttribute(sparkPos, 3));
+    sparkGeo.setAttribute("color", new THREE.BufferAttribute(sparkColors, 3));
     const sparkMat = new THREE.PointsMaterial({
-      color: "#FDE047",
-      size: 0.14,
+      size: 0.16,
+      vertexColors: true,
       transparent: true,
       opacity: 0,
       blending: THREE.AdditiveBlending,
@@ -283,11 +312,13 @@ export function ThreeGiftBox({
 
       if (unwrappedRef.current) {
         openAnim = Math.min(1, openAnim + 0.055);
-        lidGroup.position.y = 0.62 + openAnim * 2.3;
+        lidGroup.position.y = 0.62 + openAnim * 2.35;
         lidGroup.position.z = -openAnim * 1.25;
         lidGroup.rotation.x = -openAnim * 0.95;
         lidGroup.rotation.z = openAnim * 0.45;
-        innerGlow.intensity = 28 * openAnim;
+        innerGlow.intensity = 32 * openAnim;
+        beamMat.opacity = 0.36 * openAnim;
+        lightBeam.rotation.y += 0.04;
 
         sparkMat.opacity = Math.max(0, 1 - openAnim * 0.65);
         const attr = sparkGeo.getAttribute("position") as THREE.BufferAttribute;

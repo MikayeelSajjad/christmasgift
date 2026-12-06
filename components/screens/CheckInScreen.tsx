@@ -49,14 +49,14 @@ export function CheckInScreen({
       <ThreeStarCrest />
 
       {/* 3D Tilt Festive Invite Card */}
-      <TiltCard3D maxTilt={7}>
-        <div className="w-full rounded-3xl border border-amber-300/25 bg-gradient-to-b from-white/[0.09] to-white/[0.03] p-6 shadow-[0_28px_65px_rgba(0,0,0,0.55)] backdrop-blur-xl">
-          <div className="mx-auto mb-3 inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-500/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-300 shadow-[0_4px_12px_rgba(245,158,11,0.18)]">
-            <Sparkles className="h-3 w-3" />
+      <TiltCard3D maxTilt={8}>
+        <div className="foil-sheen relative w-full overflow-hidden rounded-3xl border border-amber-300/30 bg-gradient-to-b from-white/[0.11] via-emerald-950/55 to-black/50 p-6 shadow-[0_30px_70px_rgba(0,0,0,0.6),0_0_40px_rgba(245,158,11,0.12)] backdrop-blur-xl">
+          <div className="mx-auto mb-3 inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-500/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-200 shadow-[0_4px_14px_rgba(245,158,11,0.22)]">
+            <Sparkles className="h-3 w-3 text-amber-300" />
             <span>December Surprise</span>
           </div>
 
-          <h1 className="font-serif text-3xl font-bold tracking-tight text-amber-50 drop-shadow-[0_4px_12px_rgba(0,0,0,0.45)] sm:text-[34px]">
+          <h1 className="text-gold-shimmer font-serif text-3xl font-bold tracking-tight drop-shadow-[0_4px_12px_rgba(0,0,0,0.45)] sm:text-[35px]">
             {personalize(config.heading, name, senderName)}
           </h1>
 

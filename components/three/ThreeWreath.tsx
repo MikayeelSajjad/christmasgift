@@ -157,19 +157,45 @@ export function ThreeWreath({ visitorName }: ThreeWreathProps) {
     wreathGroup.add(bowLeft, bowRight, bowCenter);
     disposables.push(bowLoopGeo, crimsonMat, bowCenterGeo);
 
-    // Spinning 3D Golden Star Suspended in Center
+    // 12 Twinkling Warm Fairy Micro-Bulbs Around the Pine Torus
+    const microGeo = new THREE.SphereGeometry(0.052, 10, 10);
+    const microPalette = ["#FDE047", "#FEF3C7", "#EF4444", "#34D399"];
+    const microBulbs: Array<{ mat: THREE.MeshStandardMaterial; phase: number }> =
+      [];
+    disposables.push(microGeo);
+
+    for (let i = 0; i < 12; i++) {
+      const ang = (i / 12) * Math.PI * 2;
+      const hex = microPalette[i % microPalette.length];
+      const m = new THREE.MeshStandardMaterial({
+        color: hex,
+        emissive: hex,
+        emissiveIntensity: 0.9,
+        roughness: 0.2,
+      });
+      disposables.push(m);
+      const bulb = new THREE.Mesh(microGeo, m);
+      bulb.position.set(Math.cos(ang) * 0.96, Math.sin(ang) * 0.96, 0.24);
+      wreathGroup.add(bulb);
+      microBulbs.push({ mat: m, phase: i * 0.65 });
+    }
+
+    // Spinning 3D Golden Star Suspended in Center + Orbiting Ring
     const starGeo = createChristmasStarGeometry(0.58, 0.24, 5, 0.14);
     const starMat = new THREE.MeshStandardMaterial({
       color: "#FDE047",
       emissive: "#F59E0B",
-      emissiveIntensity: 0.6,
-      metalness: 0.9,
-      roughness: 0.15,
+      emissiveIntensity: 0.65,
+      metalness: 0.92,
+      roughness: 0.14,
     });
     const centerStar = new THREE.Mesh(starGeo, starMat);
     centerStar.position.z = 0.08;
-    wreathGroup.add(centerStar);
-    disposables.push(starGeo, starMat);
+    const starHaloGeo = new THREE.TorusGeometry(0.72, 0.018, 12, 48);
+    const starHalo = new THREE.Mesh(starHaloGeo, goldMat);
+    starHalo.rotation.x = 0.55;
+    wreathGroup.add(centerStar, starHalo);
+    disposables.push(starGeo, starMat, starHaloGeo);
 
     // Drag to tilt interaction
     const canvasEl = renderer.domElement;
@@ -218,9 +244,15 @@ export function ThreeWreath({ visitorName }: ThreeWreathProps) {
           (Math.cos(t * 0.6) * 0.12 - wreathGroup.rotation.x) * 0.04;
       }
 
-      wreathGroup.position.y = Math.sin(t * 1.4) * 0.07;
-      centerStar.rotation.y = t * 1.25;
-      centerStar.scale.setScalar(1 + Math.sin(t * 2.5) * 0.06);
+      wreathGroup.position.y = Math.sin(t * 1.4) * 0.08;
+      centerStar.rotation.y = t * 1.35;
+      centerStar.scale.setScalar(1 + Math.sin(t * 2.8) * 0.07);
+      starHalo.rotation.y = -t * 0.9;
+      starHalo.rotation.z = t * 0.5;
+
+      for (const b of microBulbs) {
+        b.mat.emissiveIntensity = 0.65 + Math.sin(t * 3.6 + b.phase) * 0.55;
+      }
 
       renderer?.render(scene, camera);
       rafId = requestAnimationFrame(animate);

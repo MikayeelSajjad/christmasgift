@@ -131,6 +131,16 @@ export function NiceListScreen({
                 className="absolute h-48 w-48 rounded-full bg-amber-400/25 blur-2xl"
               />
 
+              {/* Pulsing Radar Scan Wave while Holding */}
+              {scanning && (
+                <motion.div
+                  initial={{ scale: 0.9, opacity: 0.7 }}
+                  animate={{ scale: 1.75, opacity: 0 }}
+                  transition={{ duration: 0.9, repeat: Infinity, ease: "easeOut" }}
+                  className="pointer-events-none absolute h-36 w-36 rounded-full border-2 border-amber-300/60"
+                />
+              )}
+
               {/* 3 Counter-Rotating 3D Gyroscope Rings */}
               <motion.div
                 animate={{ rotateZ: 360 }}
@@ -239,11 +249,11 @@ export function NiceListScreen({
           >
             {/* 3D Tilt Holographic Gold Foil Certificate */}
             <TiltCard3D maxTilt={11}>
-              <div className="relative overflow-hidden rounded-3xl border-2 border-amber-300/65 bg-gradient-to-b from-amber-500/25 via-amber-950/60 to-emerald-950/90 p-6 shadow-[0_28px_65px_rgba(0,0,0,0.55),0_0_45px_rgba(245,158,11,0.22)] backdrop-blur-xl">
+              <div className="foil-sheen relative overflow-hidden rounded-3xl border-2 border-amber-300/70 bg-gradient-to-b from-amber-500/28 via-amber-950/65 to-emerald-950/92 p-6 shadow-[0_30px_70px_rgba(0,0,0,0.6),0_0_50px_rgba(245,158,11,0.26)] backdrop-blur-xl">
                 <div className="pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full bg-amber-400/25 blur-2xl" />
 
                 <motion.div
-                  animate={{ rotateY: [0, 12, -12, 0] }}
+                  animate={{ rotateY: [0, 15, -15, 0] }}
                   transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
                   className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full border border-amber-200/70 bg-gradient-to-br from-amber-300/35 to-amber-600/35 shadow-[0_8px_24px_rgba(245,158,11,0.45)]"
                 >
@@ -254,7 +264,7 @@ export function NiceListScreen({
                   {personalize(config.badgeTitle, visitorName, senderName)}
                 </div>
 
-                <h3 className="mt-2 font-serif text-3xl font-bold text-white drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]">
+                <h3 className="text-gold-shimmer mt-2 font-serif text-3xl font-bold drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]">
                   {visitorName}
                 </h3>
 

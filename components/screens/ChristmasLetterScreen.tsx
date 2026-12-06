@@ -1,5 +1,6 @@
 "use client";
 
+import confetti from "canvas-confetti";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, FastForward, MailOpen } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -61,9 +62,15 @@ export function ChristmasLetterScreen({
   const handleOpenEnvelope = () => {
     if (flapOpening || opened) return;
     setFlapOpening(true);
+    confetti({
+      particleCount: 42,
+      spread: 60,
+      origin: { y: 0.56 },
+      colors: ["#FDE047", "#F59E0B", "#FFFBEB", "#DC2626"],
+    });
     setTimeout(() => {
       setOpened(true);
-    }, 520);
+    }, 540);
   };
 
   const handleSkip = () => {
@@ -108,7 +115,7 @@ export function ChristmasLetterScreen({
                   ease: "easeInOut",
                 }}
                 whileTap={{ scale: 0.97 }}
-                className="preserve-3d group relative mx-auto block h-56 w-full max-w-[330px] rounded-2xl border border-amber-300/40 bg-gradient-to-br from-[#991B1B] via-[#7F1D1D] to-[#581111] shadow-[0_32px_68px_rgba(0,0,0,0.65)] focus:outline-none"
+                className="foil-sheen preserve-3d group relative mx-auto block h-56 w-full max-w-[330px] overflow-hidden rounded-2xl border border-amber-300/45 bg-gradient-to-br from-[#991B1B] via-[#7F1D1D] to-[#581111] shadow-[0_34px_72px_rgba(0,0,0,0.68),0_0_32px_rgba(220,38,38,0.22)] focus:outline-none"
                 aria-label="Open Christmas letter envelope"
               >
                 {/* Inner Gold Foil Pocket Preview */}

@@ -269,18 +269,23 @@ export function ThreeChristmasTree({
       index: number;
       mesh: THREE.Mesh;
       mat: THREE.MeshStandardMaterial;
+      haloMesh: THREE.Mesh;
+      haloMat: THREE.MeshBasicMaterial;
       hitMesh: THREE.Mesh;
       light: THREE.PointLight;
       colorHex: string;
     }> = [];
 
+    const haloGeo = new THREE.RingGeometry(0.24, 0.29, 24);
+    disposables.push(haloGeo);
+
     ORNAMENT_SPECS.forEach((spec, idx) => {
       const mat = new THREE.MeshStandardMaterial({
         color: "#475569",
         emissive: spec.color,
-        emissiveIntensity: 0.1,
-        metalness: 0.72,
-        roughness: 0.18,
+        emissiveIntensity: 0.14,
+        metalness: 0.76,
+        roughness: 0.16,
       });
       const mesh = new THREE.Mesh(ornamentGeo, mat);
       mesh.position.set(spec.x, spec.y, spec.z);
@@ -289,22 +294,35 @@ export function ThreeChristmasTree({
       cap.position.set(0, 0.2, 0);
       mesh.add(cap);
 
+      const haloMat = new THREE.MeshBasicMaterial({
+        color: spec.color,
+        transparent: true,
+        opacity: 0.65,
+        side: THREE.DoubleSide,
+      });
+      const haloMesh = new THREE.Mesh(haloGeo, haloMat);
+      haloMesh.position.copy(mesh.position);
+      haloMesh.lookAt(camera.position);
+
       const hitMesh = new THREE.Mesh(hitGeo, hitMat);
       hitMesh.position.copy(mesh.position);
       hitMesh.userData = { ornamentIndex: idx };
 
-      const light = new THREE.PointLight(spec.color, 0, 3.2);
+      const light = new THREE.PointLight(spec.color, 0, 3.4);
       light.position.copy(mesh.position);
 
       treeGroup.add(mesh);
+      treeGroup.add(haloMesh);
       treeGroup.add(hitMesh);
       treeGroup.add(light);
-      disposables.push(mat);
+      disposables.push(mat, haloMat);
 
       ornamentEntries.push({
         index: idx,
         mesh,
         mat,
+        haloMesh,
+        haloMat,
         hitMesh,
         light,
         colorHex: spec.color,
@@ -412,14 +430,21 @@ export function ThreeChristmasTree({
         const targetColor = isLit ? new THREE.Color(entry.colorHex) : unlitColor;
         entry.mat.color.lerp(targetColor, 0.14);
         entry.mat.emissiveIntensity +=
-          ((isLit ? 1.1 : 0.1 + Math.sin(t * 3.2 + entry.index) * 0.07) -
+          ((isLit ? 1.15 : 0.15 + Math.sin(t * 3.4 + entry.index) * 0.08) -
             entry.mat.emissiveIntensity) *
           0.14;
-        entry.light.intensity += ((isLit ? 5.2 : 0) - entry.light.intensity) * 0.14;
+        entry.light.intensity += ((isLit ? 5.6 : 0) - entry.light.intensity) * 0.14;
         const targetScale = isLit
-          ? 1.18 + Math.sin(t * 4 + entry.index) * 0.03
-          : 1 + Math.sin(t * 2.5 + entry.index) * 0.05;
+          ? 1.2 + Math.sin(t * 4 + entry.index) * 0.04
+          : 1 + Math.sin(t * 2.6 + entry.index) * 0.06;
         entry.mesh.scale.setScalar(targetScale);
+
+        entry.haloMesh.lookAt(camera.position);
+        const haloPulse = 1 + Math.sin(t * 3.5 + entry.index) * 0.18;
+        entry.haloMesh.scale.setScalar(isLit ? 1.35 : haloPulse);
+        entry.haloMat.opacity = isLit
+          ? 0.22
+          : 0.45 + Math.sin(t * 3.5 + entry.index) * 0.25;
       }
 
       starMat.color.lerp(allLit ? litStarColor : unlitStarColor, 0.12);

@@ -253,13 +253,13 @@ export function ChristmasFinaleScreen({
             className="w-full space-y-3.5"
           >
             {/* 3D Tilt Surprise Card */}
-            <TiltCard3D maxTilt={8}>
-              <div className="relative overflow-hidden rounded-3xl border-2 border-amber-300/50 bg-gradient-to-b from-red-950/65 via-emerald-950/85 to-black/80 p-5 shadow-[0_28px_65px_rgba(0,0,0,0.6)] backdrop-blur-xl">
-                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-amber-300/50 bg-amber-400/20 text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.35)]">
+            <TiltCard3D maxTilt={9}>
+              <div className="foil-sheen relative overflow-hidden rounded-3xl border-2 border-amber-300/55 bg-gradient-to-b from-red-950/70 via-emerald-950/88 to-black/82 p-5 shadow-[0_30px_70px_rgba(0,0,0,0.65),0_0_40px_rgba(245,158,11,0.16)] backdrop-blur-xl">
+                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-amber-300/55 bg-amber-400/20 text-amber-300 shadow-[0_0_24px_rgba(245,158,11,0.4)]">
                   <Gift className="h-6 w-6" />
                 </div>
 
-                <h2 className="font-serif text-3xl font-bold leading-tight text-amber-50">
+                <h2 className="text-gold-shimmer font-serif text-3xl font-bold leading-tight">
                   {personalize(config.title, cleanVisitor, cleanSender)}
                 </h2>
 
