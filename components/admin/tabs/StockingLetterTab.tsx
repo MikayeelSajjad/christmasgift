@@ -1,14 +1,22 @@
 "use client";
 
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
 import {
   AdminTextArea,
   AdminTextInput,
   FieldWrapper,
+  LanguageModeToggle,
   NameTokenBanner,
   SectionCard,
 } from "@/components/admin/AdminFields";
-import type { LetterConfig, StockingConfig, StockingWish } from "@/lib/types";
+import type {
+  LanguageMode,
+  LetterConfig,
+  LetterCopy,
+  StockingConfig,
+  StockingWish,
+} from "@/lib/types";
 
 interface StockingLetterTabProps {
   stocking: StockingConfig;
@@ -23,6 +31,8 @@ export function StockingLetterTab({
   onChangeStocking,
   onChangeLetter,
 }: StockingLetterTabProps) {
+  const [letterLang, setLetterLang] = useState<LanguageMode>("ur");
+
   const addWish = () => {
     const nextWish: StockingWish = {
       id: `wish-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -55,6 +65,27 @@ export function StockingLetterTab({
       ...stocking,
       wishes: stocking.wishes.filter((_, i) => i !== index),
     });
+  };
+
+  const activeCopy = letterLang === "en" ? letter.en : letter.ur;
+
+  const updateLocalizedLetter = <K extends keyof LetterCopy>(
+    key: K,
+    value: LetterCopy[K]
+  ) => {
+    const updatedCopy: LetterCopy = { ...activeCopy, [key]: value };
+    if (letterLang === "ur") {
+      onChangeLetter({
+        ...letter,
+        [key]: value,
+        ur: updatedCopy,
+      });
+    } else {
+      onChangeLetter({
+        ...letter,
+        en: updatedCopy,
+      });
+    }
   };
 
   return (
@@ -147,17 +178,20 @@ export function StockingLetterTab({
 
       <SectionCard
         title="Screen 6 • Crimson Envelope & Letter"
-        description="Configure the wax-seal envelope and live handwritten typewriter letter."
+        description="Edit both Roman Urdu (default) and English (?lang=eng) letter copy."
+        rightSlot={
+          <LanguageModeToggle value={letterLang} onChange={setLetterLang} />
+        }
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <AdminTextInput
-            label="Screen Heading"
-            value={letter.heading}
-            onChange={(v) => onChangeLetter({ ...letter, heading: v })}
+            label={`Screen Heading (${letterLang === "ur" ? "Roman Urdu" : "English"})`}
+            value={activeCopy.heading}
+            onChange={(v) => updateLocalizedLetter("heading", v)}
             supportsName
           />
           <AdminTextInput
-            label="Envelope Tap Hint"
+            label="Envelope Tap Hint (Shared)"
             value={letter.tapHint}
             onChange={(v) => onChangeLetter({ ...letter, tapHint: v })}
             supportsName
@@ -165,26 +199,26 @@ export function StockingLetterTab({
         </div>
 
         <AdminTextInput
-          label="Letter Greeting"
-          value={letter.greeting}
-          onChange={(v) => onChangeLetter({ ...letter, greeting: v })}
+          label={`Letter Greeting (${letterLang === "ur" ? "Roman Urdu" : "English"})`}
+          value={activeCopy.greeting}
+          onChange={(v) => updateLocalizedLetter("greeting", v)}
           supportsName
         />
 
         <AdminTextArea
-          label="Letter Body (Multi-Paragraph)"
-          value={letter.body}
-          onChange={(v) => onChangeLetter({ ...letter, body: v })}
+          label={`Letter Body (${letterLang === "ur" ? "Roman Urdu" : "English"})`}
+          value={activeCopy.body}
+          onChange={(v) => updateLocalizedLetter("body", v)}
           rows={7}
           supportsName
-          hint="Blank lines create new paragraphs. VIP overrides can replace this body for specific visitors."
+          hint="Blank lines create new paragraphs. VIP overrides prioritize custom VIP letter text regardless of language."
         />
 
         <div className="grid gap-4 sm:grid-cols-2">
           <AdminTextInput
-            label="Signature"
-            value={letter.signature}
-            onChange={(v) => onChangeLetter({ ...letter, signature: v })}
+            label={`Signature (${letterLang === "ur" ? "Roman Urdu" : "English"})`}
+            value={activeCopy.signature}
+            onChange={(v) => updateLocalizedLetter("signature", v)}
             supportsName
           />
 

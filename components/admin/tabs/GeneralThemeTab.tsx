@@ -75,6 +75,7 @@ export function GeneralThemeTab({ general, onChange }: GeneralThemeTabProps) {
 
   const fallbackLabel = general.defaultSender.trim() || "Santa";
   const baseLink = origin ? `${origin}/` : "/";
+  const baseEngLink = origin ? `${origin}/eng` : "/eng";
 
   return (
     <div className="space-y-6">
@@ -143,32 +144,55 @@ export function GeneralThemeTab({ general, onChange }: GeneralThemeTabProps) {
                 {baseLink}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => handleCopyLink("default", baseLink)}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-emerald-500/20 px-3 py-1.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/30"
-            >
-              {copiedKey === "default" ? (
-                <>
-                  <Check className="h-3.5 w-3.5" />
-                  <span>Copied</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="h-3.5 w-3.5" />
-                  <span>Copy Link</span>
-                </>
-              )}
-            </button>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => handleCopyLink("default", baseLink)}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-emerald-500/20 px-3 py-1.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/30"
+              >
+                {copiedKey === "default" ? (
+                  <>
+                    <Check className="h-3.5 w-3.5" />
+                    <span>Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    <span>Copy Link</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleCopyLink("default-en", baseEngLink)}
+                title={`Copy English link (${baseEngLink})`}
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-amber-300/30 bg-amber-500/15 px-2.5 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-500/25"
+              >
+                {copiedKey === "default-en" ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-300" />
+                    <span>Copied</span>
+                  </>
+                ) : (
+                  <span>Copy EN</span>
+                )}
+              </button>
+            </div>
           </div>
 
           {/* Whitelisted Sender Link Rows */}
           <div className="space-y-2">
             {general.allowedSenders.map((sender) => {
+              const encoded = encodeURIComponent(sender);
               const link = origin
-                ? `${origin}/?from=${encodeURIComponent(sender)}`
-                : `/?from=${encodeURIComponent(sender)}`;
+                ? `${origin}/?from=${encoded}`
+                : `/?from=${encoded}`;
+              const enLink = origin
+                ? `${origin}/?from=${encoded}&lang=eng`
+                : `/?from=${encoded}&lang=eng`;
               const key = `sender-${sender}`;
+              const enKey = `sender-en-${sender}`;
 
               return (
                 <div
@@ -200,6 +224,22 @@ export function GeneralThemeTab({ general, onChange }: GeneralThemeTabProps) {
                           <Copy className="h-3.5 w-3.5" />
                           <span>Copy Link</span>
                         </>
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleCopyLink(enKey, enLink)}
+                      title={`Copy English link (${enLink})`}
+                      className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/[0.08] px-2.5 py-1.5 text-xs font-semibold text-amber-100 transition hover:bg-white/[0.15]"
+                    >
+                      {copiedKey === enKey ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-emerald-300" />
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <span>Copy EN</span>
                       )}
                     </button>
 

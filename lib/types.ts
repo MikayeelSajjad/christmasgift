@@ -69,6 +69,15 @@ export interface StockingConfig {
   wishes: StockingWish[];
 }
 
+export type LanguageMode = "ur" | "en";
+
+export interface LetterCopy {
+  heading: string;
+  greeting: string;
+  body: string;
+  signature: string;
+}
+
 export interface LetterConfig {
   heading: string;
   tapHint: string;
@@ -76,6 +85,13 @@ export interface LetterConfig {
   body: string;
   signature: string;
   typingSpeed: number;
+  ur: LetterCopy;
+  en: LetterCopy;
+}
+
+export interface FinaleCopy {
+  title: string;
+  message: string;
 }
 
 export interface FinaleConfig {
@@ -86,6 +102,8 @@ export interface FinaleConfig {
   mediaUrl: string;
   ctaLabel: string;
   ctaUrl: string;
+  ur: FinaleCopy;
+  en: FinaleCopy;
 }
 
 export interface ChristmasConfig {

@@ -7,6 +7,51 @@ import {
   readFileAsDataUrl,
 } from "@/lib/imageCompress";
 
+import type { LanguageMode } from "@/lib/types";
+
+export function LanguageModeToggle({
+  value,
+  onChange,
+}: {
+  value: LanguageMode;
+  onChange: (next: LanguageMode) => void;
+}) {
+  return (
+    <div
+      role="tablist"
+      aria-label="Content language editor"
+      className="inline-flex rounded-xl border border-amber-300/25 bg-black/45 p-1"
+    >
+      <button
+        type="button"
+        role="tab"
+        aria-selected={value === "ur"}
+        onClick={() => onChange("ur")}
+        className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+          value === "ur"
+            ? "bg-amber-500 text-slate-950 shadow-sm"
+            : "text-slate-300 hover:text-amber-100"
+        }`}
+      >
+        Roman Urdu (Default)
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={value === "en"}
+        onClick={() => onChange("en")}
+        className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+          value === "en"
+            ? "bg-amber-500 text-slate-950 shadow-sm"
+            : "text-slate-300 hover:text-amber-100"
+        }`}
+      >
+        English (?lang=eng)
+      </button>
+    </div>
+  );
+}
+
 export function NameTokenBanner({
   text = "{name} and {sender} automatically personalize to each visitor & sender",
 }: {

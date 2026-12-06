@@ -1,7 +1,20 @@
-import type { ChristmasConfig, VipOverride } from "./types";
+import type { ChristmasConfig, LanguageMode, VipOverride } from "./types";
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Resolves `?lang=` query parameter (`eng` / `en` -> `"en"`, otherwise `"ur"`).
+ */
+export function resolveLanguageMode(
+  rawLang: string | string[] | undefined | null
+): LanguageMode {
+  const value = Array.isArray(rawLang) ? rawLang[0] : rawLang;
+  if (typeof value !== "string") return "ur";
+  const normalized = value.trim().toLowerCase();
+  if (normalized === "eng" || normalized === "en") return "en";
+  return "ur";
 }
 
 /**
@@ -58,19 +71,24 @@ export function findVipOverride(
 }
 
 /**
- * Applies matching VIP overrides and ensures legacy saved configs without
- * `{sender}` in the letter signature still adapt to the resolved sender name.
+ * Selects the active language copy (`ur` Roman Urdu or `en` English) for
+ * Screen 6 (Letter) and Screen 7 (Finale), adapts legacy sender signatures,
+ * and prioritizes matching VIP overrides regardless of language mode.
  */
 export function applyVisitorAndSenderOverrides(
   config: ChristmasConfig,
   visitorName: string,
-  activeSender: string
+  activeSender: string,
+  lang: LanguageMode = "ur"
 ): { config: ChristmasConfig; isVip: boolean } {
   const vip = findVipOverride(config, visitorName);
   const defaultSender = config.general.defaultSender.trim() || "Santa";
   const cleanActiveSender = activeSender.trim() || defaultSender;
 
-  let signature = config.letter.signature;
+  const activeLetterCopy = lang === "en" ? config.letter.en : config.letter.ur;
+  const activeFinaleCopy = lang === "en" ? config.finale.en : config.finale.ur;
+
+  let signature = activeLetterCopy.signature;
   if (!/\{sender\}/i.test(signature)) {
     const legacyCandidates = Array.from(
       new Set([defaultSender, "Mikayeel"].filter(Boolean))
@@ -83,42 +101,47 @@ export function applyVisitorAndSenderOverrides(
     }
   }
 
-  const baseWithSender: ChristmasConfig =
-    signature === config.letter.signature
-      ? config
-      : {
-          ...config,
-          letter: {
-            ...config.letter,
-            signature,
-          },
-        };
+  const localizedConfig: ChristmasConfig = {
+    ...config,
+    letter: {
+      ...config.letter,
+      heading: activeLetterCopy.heading,
+      greeting: activeLetterCopy.greeting,
+      body: activeLetterCopy.body,
+      signature,
+    },
+    finale: {
+      ...config.finale,
+      title: activeFinaleCopy.title,
+      message: activeFinaleCopy.message,
+    },
+  };
 
   if (!vip) {
-    return { config: baseWithSender, isVip: false };
+    return { config: localizedConfig, isVip: false };
   }
 
   return {
     isVip: true,
     config: {
-      ...baseWithSender,
+      ...localizedConfig,
       niceList: {
-        ...baseWithSender.niceList,
+        ...localizedConfig.niceList,
         note: vip.customNote.trim()
           ? vip.customNote
-          : baseWithSender.niceList.note,
+          : localizedConfig.niceList.note,
       },
       frostWindow: {
-        ...baseWithSender.frostWindow,
+        ...localizedConfig.frostWindow,
         revealImageUrl: vip.customImageUrl.trim()
           ? vip.customImageUrl
-          : baseWithSender.frostWindow.revealImageUrl,
+          : localizedConfig.frostWindow.revealImageUrl,
       },
       letter: {
-        ...baseWithSender.letter,
+        ...localizedConfig.letter,
         body: vip.customLetterBody.trim()
           ? vip.customLetterBody
-          : baseWithSender.letter.body,
+          : localizedConfig.letter.body,
       },
     },
   };
@@ -134,6 +157,7 @@ export function applyVipOverrides(
   return applyVisitorAndSenderOverrides(
     config,
     visitorName,
-    config.general.defaultSender
+    config.general.defaultSender,
+    "ur"
   );
 }

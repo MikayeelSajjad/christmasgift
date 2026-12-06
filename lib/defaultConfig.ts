@@ -1,5 +1,39 @@
 import type { ChristmasConfig } from "./types";
 
+const DEFAULT_LETTER_UR = {
+  heading: "{name} ke liye ek Christmas Note",
+  greeting: "Merry Christmas, {name}! 🎄",
+  body: [
+    "December ki is pyari thandi raat aur roshniyon ke darmiyan, dil kiya ke {name} ko ek khaas Christmas wish bhejoon.",
+    "Is saal ki har hansi, har achi yaad aur har khoobsurat pal ke liye dil se shukriya. Tumhari maujoodgi har season ko aur bhi bright aur khaas bana deti hai.",
+    "Dua hai ke ye Christmas tumhare ghar mein sukoon, khushiyan aur dher saari barkatein le kar aaye, aur aane wala naya saal bhi tumhare liye khushiyon se bhara ho, {name}! ✨",
+  ].join("\n\n"),
+  signature: "Dil se duaon ke saath, {sender} 🎄",
+};
+
+const DEFAULT_LETTER_EN = {
+  heading: "A Christmas Note for {name}",
+  greeting: "Merry Christmas, {name}! 🎄",
+  body: [
+    "Under the quiet December stars and warm fairy lights, I wanted to send a heartfelt Christmas blessing your way, {name}.",
+    "Thank you for every laugh, kind moment, and memory we shared this year. Having you around truly makes every season brighter.",
+    "May this Christmas bring peace to your home, sweetness to your celebrations, and endless joy and success in the New Year ahead, {name}!",
+  ].join("\n\n"),
+  signature: "Warmly, {sender} 🎄",
+};
+
+const DEFAULT_FINALE_UR = {
+  title: "Merry Christmas, {name}! 🎁",
+  message:
+    "Dua hai ke ye December tumhari zindagi mein sukoon, muskurahatein aur hamesha yaad rehne wali khushiyan le kar aaye, {name}. Merry Christmas & Happy New Year! ✨",
+};
+
+const DEFAULT_FINALE_EN = {
+  title: "Merry Christmas, {name}! 🎁",
+  message:
+    "May this December wrap you in warmth, love, and unforgettable holiday blessings, {name}. Wishing you a wonderful Christmas and an amazing New Year!",
+};
+
 export const DEFAULT_CHRISTMAS_CONFIG: ChristmasConfig = {
   general: {
     siteTitle: "Merry Christmas ✨ • Festive Surprise",
@@ -45,33 +79,32 @@ export const DEFAULT_CHRISTMAS_CONFIG: ChristmasConfig = {
     ],
   },
   letter: {
-    heading: "A Christmas Note for {name}",
+    heading: DEFAULT_LETTER_UR.heading,
     tapHint: "Tap the star seal to open",
-    greeting: "Merry Christmas, {name}! 🎄",
-    body: [
-      "Under the quiet December stars and warm fairy lights, I wanted to send a heartfelt Christmas blessing your way, {name}.",
-      "Thank you for every laugh, kind moment, and memory we shared this year. Having you around truly makes every season brighter.",
-      "May this Christmas bring peace to your home, sweetness to your celebrations, and endless joy and success in the New Year ahead, {name}!",
-    ].join("\n\n"),
-    signature: "Warmly, {sender} 🎄",
+    greeting: DEFAULT_LETTER_UR.greeting,
+    body: DEFAULT_LETTER_UR.body,
+    signature: DEFAULT_LETTER_UR.signature,
     typingSpeed: 28,
+    ur: { ...DEFAULT_LETTER_UR },
+    en: { ...DEFAULT_LETTER_EN },
   },
   finale: {
     heading: "One Last Gift Under the Tree",
     tapHint: "Tap {name}'s gift",
-    title: "Merry Christmas, {name}! 🎁",
-    message:
-      "May this December wrap you in warmth, love, and unforgettable holiday blessings, {name}. Wishing you a wonderful Christmas and an amazing New Year!",
+    title: DEFAULT_FINALE_UR.title,
+    message: DEFAULT_FINALE_UR.message,
     mediaUrl: "",
     ctaLabel: "",
     ctaUrl: "",
+    ur: { ...DEFAULT_FINALE_UR },
+    en: { ...DEFAULT_FINALE_EN },
   },
   vipOverrides: [],
 };
 
 /**
  * Merges a partial or stored configuration object with DEFAULT_CHRISTMAS_CONFIG
- * so missing keys from older schemas are safely populated.
+ * so missing keys (including ur/en sub-objects from older DB rows) are safely populated.
  */
 export function mergeWithDefaultConfig(
   raw: Partial<ChristmasConfig> | null | undefined
@@ -87,6 +120,32 @@ export function mergeWithDefaultConfig(
     wordsRaw?.[2] ?? DEFAULT_CHRISTMAS_CONFIG.ornaments.words[2],
     wordsRaw?.[3] ?? DEFAULT_CHRISTMAS_CONFIG.ornaments.words[3],
   ];
+
+  const rawLetter = raw.letter;
+  const letterUr = {
+    ...DEFAULT_LETTER_UR,
+    ...(rawLetter?.ur ?? {}),
+  };
+  const letterEn = rawLetter?.en
+    ? { ...DEFAULT_LETTER_EN, ...rawLetter.en }
+    : {
+        heading: rawLetter?.heading ?? DEFAULT_LETTER_EN.heading,
+        greeting: rawLetter?.greeting ?? DEFAULT_LETTER_EN.greeting,
+        body: rawLetter?.body ?? DEFAULT_LETTER_EN.body,
+        signature: rawLetter?.signature ?? DEFAULT_LETTER_EN.signature,
+      };
+
+  const rawFinale = raw.finale;
+  const finaleUr = {
+    ...DEFAULT_FINALE_UR,
+    ...(rawFinale?.ur ?? {}),
+  };
+  const finaleEn = rawFinale?.en
+    ? { ...DEFAULT_FINALE_EN, ...rawFinale.en }
+    : {
+        title: rawFinale?.title ?? DEFAULT_FINALE_EN.title,
+        message: rawFinale?.message ?? DEFAULT_FINALE_EN.message,
+      };
 
   return {
     general: {
@@ -116,8 +175,24 @@ export function mergeWithDefaultConfig(
         ? raw.stocking.wishes
         : structuredClone(DEFAULT_CHRISTMAS_CONFIG.stocking.wishes),
     },
-    letter: { ...DEFAULT_CHRISTMAS_CONFIG.letter, ...(raw.letter ?? {}) },
-    finale: { ...DEFAULT_CHRISTMAS_CONFIG.finale, ...(raw.finale ?? {}) },
+    letter: {
+      ...DEFAULT_CHRISTMAS_CONFIG.letter,
+      ...(rawLetter ?? {}),
+      heading: letterUr.heading,
+      greeting: letterUr.greeting,
+      body: letterUr.body,
+      signature: letterUr.signature,
+      ur: letterUr,
+      en: letterEn,
+    },
+    finale: {
+      ...DEFAULT_CHRISTMAS_CONFIG.finale,
+      ...(rawFinale ?? {}),
+      title: finaleUr.title,
+      message: finaleUr.message,
+      ur: finaleUr,
+      en: finaleEn,
+    },
     vipOverrides: Array.isArray(raw.vipOverrides) ? raw.vipOverrides : [],
   };
 }

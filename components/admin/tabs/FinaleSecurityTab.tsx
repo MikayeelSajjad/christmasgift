@@ -12,12 +12,18 @@ import { useRef, useState, type FormEvent } from "react";
 import {
   AdminTextArea,
   AdminTextInput,
+  LanguageModeToggle,
   MediaUploadField,
   NameTokenBanner,
   SectionCard,
 } from "@/components/admin/AdminFields";
 import { mergeWithDefaultConfig } from "@/lib/defaultConfig";
-import type { ChristmasConfig, FinaleConfig } from "@/lib/types";
+import type {
+  ChristmasConfig,
+  FinaleConfig,
+  FinaleCopy,
+  LanguageMode,
+} from "@/lib/types";
 
 interface FinaleSecurityTabProps {
   finale: FinaleConfig;
@@ -40,12 +46,33 @@ export function FinaleSecurityTab({
   onNotify,
   onPasswordChanged,
 }: FinaleSecurityTabProps) {
+  const [finaleLang, setFinaleLang] = useState<LanguageMode>("ur");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [updatingPwd, setUpdatingPwd] = useState(false);
 
   const importInputRef = useRef<HTMLInputElement | null>(null);
+
+  const activeFinaleCopy = finaleLang === "en" ? finale.en : finale.ur;
+  const updateLocalizedFinale = <K extends keyof FinaleCopy>(
+    key: K,
+    value: FinaleCopy[K]
+  ) => {
+    const updatedCopy: FinaleCopy = { ...activeFinaleCopy, [key]: value };
+    if (finaleLang === "ur") {
+      onChangeFinale({
+        ...finale,
+        [key]: value,
+        ur: updatedCopy,
+      });
+    } else {
+      onChangeFinale({
+        ...finale,
+        en: updatedCopy,
+      });
+    }
+  };
 
   const handlePasswordSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -126,7 +153,10 @@ export function FinaleSecurityTab({
 
       <SectionCard
         title="Screen 7 • Final Gift Box Surprise"
-        description="Customize the confetti-filled grand finale gift reveal and optional CTA."
+        description="Edit both Roman Urdu (default) and English (?lang=eng) final surprise copy."
+        rightSlot={
+          <LanguageModeToggle value={finaleLang} onChange={setFinaleLang} />
+        }
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <AdminTextInput
@@ -144,16 +174,16 @@ export function FinaleSecurityTab({
         </div>
 
         <AdminTextInput
-          label="Reveal Card Title"
-          value={finale.title}
-          onChange={(v) => onChangeFinale({ ...finale, title: v })}
+          label={`Reveal Card Title (${finaleLang === "ur" ? "Roman Urdu" : "English"})`}
+          value={activeFinaleCopy.title}
+          onChange={(v) => updateLocalizedFinale("title", v)}
           supportsName
         />
 
         <AdminTextArea
-          label="Final Surprise Message"
-          value={finale.message}
-          onChange={(v) => onChangeFinale({ ...finale, message: v })}
+          label={`Final Surprise Message (${finaleLang === "ur" ? "Roman Urdu" : "English"})`}
+          value={activeFinaleCopy.message}
+          onChange={(v) => updateLocalizedFinale("message", v)}
           rows={4}
           supportsName
         />

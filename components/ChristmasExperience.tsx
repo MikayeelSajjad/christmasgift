@@ -20,10 +20,11 @@ import { NiceListScreen } from "@/components/screens/NiceListScreen";
 import { OrnamentsScreen } from "@/components/screens/OrnamentsScreen";
 import { StockingScreen } from "@/components/screens/StockingScreen";
 import { applyVisitorAndSenderOverrides } from "@/lib/personalize";
-import type { ChristmasConfig } from "@/lib/types";
+import type { ChristmasConfig, LanguageMode } from "@/lib/types";
 
 const VISITOR_NAME_KEY = "xmas_visitor_name";
 const SENDER_NAME_KEY = "xmas_sender_name";
+const LANG_MODE_KEY = "xmas_lang_mode";
 
 function createSessionStore(storageKey: string, eventName: string) {
   return {
@@ -53,15 +54,18 @@ const visitorStore = createSessionStore(VISITOR_NAME_KEY, "xmas-name-change");
 interface ChristmasExperienceProps {
   initialConfig: ChristmasConfig;
   initialResolvedSender: string;
+  initialLang: LanguageMode;
 }
 
 export function ChristmasExperience({
   initialConfig,
   initialResolvedSender,
+  initialLang,
 }: ChristmasExperienceProps) {
   const [baseConfig] = useState<ChristmasConfig>(initialConfig);
   const [step, setStep] = useState<number>(1);
   const [sessionId, setSessionId] = useState<number>(0);
+  const [activeLang] = useState<LanguageMode>(initialLang);
 
   const visitorName = useSyncExternalStore(
     visitorStore.subscribe,
@@ -69,16 +73,16 @@ export function ChristmasExperience({
     visitorStore.getServerSnapshot
   );
 
-  // Always sync resolved sender (including "Santa" fallback on bare/invalid URL)
-  // to sessionStorage so a stale prior sender never stays stuck.
+  // Always sync resolved sender and language mode to sessionStorage
   useEffect(() => {
     try {
       sessionStorage.setItem(SENDER_NAME_KEY, initialResolvedSender);
+      sessionStorage.setItem(LANG_MODE_KEY, activeLang);
       window.dispatchEvent(new Event("xmas-sender-change"));
     } catch {
       // ignore storage errors
     }
-  }, [initialResolvedSender]);
+  }, [initialResolvedSender, activeLang]);
 
   const activeSender = initialResolvedSender;
 
@@ -88,8 +92,13 @@ export function ChristmasExperience({
 
   const { config } = useMemo(
     () =>
-      applyVisitorAndSenderOverrides(baseConfig, visitorName, activeSender),
-    [baseConfig, visitorName, activeSender]
+      applyVisitorAndSenderOverrides(
+        baseConfig,
+        visitorName,
+        activeSender,
+        activeLang
+      ),
+    [baseConfig, visitorName, activeSender, activeLang]
   );
 
   const handleCheckIn = (name: string) => {
