@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { createChristmasStarGeometry } from "./starGeometry";
 
 interface ThreeGiftBoxProps {
   unwrapped: boolean;
@@ -48,7 +49,7 @@ export function ThreeGiftBox({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.25;
+    renderer.toneMappingExposure = 1.3;
     renderer.domElement.style.position = "absolute";
     renderer.domElement.style.inset = "0";
     renderer.domElement.style.width = "100%";
@@ -63,20 +64,20 @@ export function ThreeGiftBox({
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 50);
-    camera.position.set(0, 1.05, 5.2);
+    camera.position.set(0, 1.15, 5.4);
     camera.lookAt(0, 0.05, 0);
 
-    scene.add(new THREE.AmbientLight("#FFFBEB", 0.9));
+    scene.add(new THREE.AmbientLight("#FFFBEB", 0.95));
 
-    const keyLight = new THREE.PointLight("#FDE68A", 28, 20);
+    const keyLight = new THREE.PointLight("#FDE68A", 32, 20);
     keyLight.position.set(3, 4, 4);
     scene.add(keyLight);
 
-    const rimLight = new THREE.PointLight("#F59E0B", 16, 18);
+    const rimLight = new THREE.PointLight("#F59E0B", 18, 18);
     rimLight.position.set(-3.5, 1.5, 2.5);
     scene.add(rimLight);
 
-    const innerGlow = new THREE.PointLight("#FDE047", 0, 10);
+    const innerGlow = new THREE.PointLight("#FDE047", 0, 12);
     innerGlow.position.set(0, 0.7, 0);
     scene.add(innerGlow);
 
@@ -87,22 +88,36 @@ export function ThreeGiftBox({
 
     const crimsonMat = new THREE.MeshStandardMaterial({
       color: "#DC2626",
-      roughness: 0.32,
-      metalness: 0.15,
+      roughness: 0.28,
+      metalness: 0.18,
     });
     const lidCrimsonMat = new THREE.MeshStandardMaterial({
       color: "#EF4444",
-      roughness: 0.28,
-      metalness: 0.18,
+      roughness: 0.25,
+      metalness: 0.2,
     });
     const goldMat = new THREE.MeshStandardMaterial({
       color: "#FBBF24",
       emissive: "#B45309",
-      emissiveIntensity: 0.25,
-      metalness: 0.88,
-      roughness: 0.18,
+      emissiveIntensity: 0.3,
+      metalness: 0.9,
+      roughness: 0.16,
     });
     disposables.push(crimsonMat, lidCrimsonMat, goldMat);
+
+    // Ground Glow Ring Beneath Gift Box
+    const auraGeo = new THREE.RingGeometry(1.15, 1.55, 48);
+    const auraMat = new THREE.MeshBasicMaterial({
+      color: "#F59E0B",
+      transparent: true,
+      opacity: 0.28,
+      side: THREE.DoubleSide,
+    });
+    const auraRing = new THREE.Mesh(auraGeo, auraMat);
+    auraRing.rotation.x = -Math.PI / 2;
+    auraRing.position.y = -0.95;
+    scene.add(auraRing);
+    disposables.push(auraGeo, auraMat);
 
     // Gift Base Cube
     const baseGroup = new THREE.Group();
@@ -114,7 +129,6 @@ export function ThreeGiftBox({
     baseGroup.add(boxMesh);
     disposables.push(boxGeo);
 
-    // Cross Gold Ribbons on Base
     const ribbonXGeo = new THREE.BoxGeometry(1.81, 1.37, 0.28);
     const ribbonZGeo = new THREE.BoxGeometry(0.28, 1.37, 1.81);
     const ribbonX = new THREE.Mesh(ribbonXGeo, goldMat);
@@ -130,8 +144,7 @@ export function ThreeGiftBox({
     giftGroup.add(lidGroup);
 
     const lidGeo = new THREE.BoxGeometry(1.94, 0.34, 1.94);
-    const lidMesh = new THREE.Mesh(lidGeo, lidCrimsonMat);
-    lidGroup.add(lidMesh);
+    lidGroup.add(new THREE.Mesh(lidGeo, lidCrimsonMat));
     disposables.push(lidGeo);
 
     const lidRibXGeo = new THREE.BoxGeometry(1.98, 0.37, 0.3);
@@ -140,7 +153,6 @@ export function ThreeGiftBox({
     lidGroup.add(new THREE.Mesh(lidRibZGeo, goldMat));
     disposables.push(lidRibXGeo, lidRibZGeo);
 
-    // Sculpted 3D Bow Loops on Top of Lid
     const bowLoopGeo = new THREE.TorusGeometry(0.28, 0.085, 14, 28);
     const bowCenterGeo = new THREE.SphereGeometry(0.14, 16, 16);
     disposables.push(bowLoopGeo, bowCenterGeo);
@@ -156,14 +168,69 @@ export function ThreeGiftBox({
     bowCenter.position.y = 0.28;
     lidGroup.add(bowCenter);
 
-    // Pointer Interaction (Drag to rotate OR tap to unwrap)
+    // Orbiting 3D Mini Golden Stars Around the Gift Box
+    const orbitGroup = new THREE.Group();
+    scene.add(orbitGroup);
+    const miniStarGeo = createChristmasStarGeometry(0.16, 0.07, 5, 0.05);
+    const miniStarMat = new THREE.MeshStandardMaterial({
+      color: "#FDE047",
+      emissive: "#F59E0B",
+      emissiveIntensity: 0.75,
+      metalness: 0.9,
+      roughness: 0.15,
+    });
+    disposables.push(miniStarGeo, miniStarMat);
+
+    const orbitStars: THREE.Mesh[] = [];
+    for (let i = 0; i < 6; i++) {
+      const m = new THREE.Mesh(miniStarGeo, miniStarMat);
+      const ang = (i / 6) * Math.PI * 2;
+      m.position.set(
+        Math.cos(ang) * 1.75,
+        Math.sin(ang * 2) * 0.45,
+        Math.sin(ang) * 1.75
+      );
+      orbitGroup.add(m);
+      orbitStars.push(m);
+    }
+
+    // 3D Spark Burst Particles Released When Unwrapping
+    const sparkCount = 64;
+    const sparkPos = new Float32Array(sparkCount * 3);
+    const sparkVel: Array<{ vx: number; vy: number; vz: number }> = [];
+    for (let i = 0; i < sparkCount; i++) {
+      sparkPos[i * 3] = 0;
+      sparkPos[i * 3 + 1] = 0.4;
+      sparkPos[i * 3 + 2] = 0;
+      const theta = Math.random() * Math.PI * 2;
+      const speed = 0.04 + Math.random() * 0.08;
+      sparkVel.push({
+        vx: Math.cos(theta) * speed,
+        vy: 0.06 + Math.random() * 0.11,
+        vz: Math.sin(theta) * speed,
+      });
+    }
+    const sparkGeo = new THREE.BufferGeometry();
+    sparkGeo.setAttribute("position", new THREE.BufferAttribute(sparkPos, 3));
+    const sparkMat = new THREE.PointsMaterial({
+      color: "#FDE047",
+      size: 0.14,
+      transparent: true,
+      opacity: 0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const sparkPoints = new THREE.Points(sparkGeo, sparkMat);
+    scene.add(sparkPoints);
+    disposables.push(sparkGeo, sparkMat);
+
     const canvasEl = renderer.domElement;
     let isDown = false;
     let startX = 0;
     let startY = 0;
     let prevX = 0;
     let dragDist = 0;
-    let spinVel = 0.01;
+    let spinVel = 0.012;
 
     const onPointerDown = (e: PointerEvent) => {
       isDown = true;
@@ -201,23 +268,39 @@ export function ThreeGiftBox({
     let openAnim = 0;
 
     const animate = () => {
-      t += 0.02;
+      t += 0.022;
 
       if (!isDown) {
         giftGroup.rotation.y += spinVel;
-        spinVel += (0.01 - spinVel) * 0.04;
+        spinVel += (0.012 - spinVel) * 0.04;
       }
+
+      orbitGroup.rotation.y = -t * 0.7;
+      for (const s of orbitStars) {
+        s.rotation.y += 0.04;
+      }
+      auraRing.scale.setScalar(1 + Math.sin(t * 2.5) * 0.08);
 
       if (unwrappedRef.current) {
         openAnim = Math.min(1, openAnim + 0.055);
-        lidGroup.position.y = 0.62 + openAnim * 2.1;
-        lidGroup.position.z = -openAnim * 1.1;
-        lidGroup.rotation.x = -openAnim * 0.85;
-        lidGroup.rotation.z = openAnim * 0.35;
-        innerGlow.intensity = 22 * openAnim;
+        lidGroup.position.y = 0.62 + openAnim * 2.3;
+        lidGroup.position.z = -openAnim * 1.25;
+        lidGroup.rotation.x = -openAnim * 0.95;
+        lidGroup.rotation.z = openAnim * 0.45;
+        innerGlow.intensity = 28 * openAnim;
+
+        sparkMat.opacity = Math.max(0, 1 - openAnim * 0.65);
+        const attr = sparkGeo.getAttribute("position") as THREE.BufferAttribute;
+        const arr = attr.array as Float32Array;
+        for (let i = 0; i < sparkCount; i++) {
+          arr[i * 3] += sparkVel[i].vx;
+          arr[i * 3 + 1] += sparkVel[i].vy;
+          arr[i * 3 + 2] += sparkVel[i].vz;
+        }
+        attr.needsUpdate = true;
       } else {
-        giftGroup.position.y = Math.abs(Math.sin(t * 2.2)) * 0.14;
-        giftGroup.rotation.z = Math.sin(t * 1.8) * 0.04;
+        giftGroup.position.y = Math.abs(Math.sin(t * 2.3)) * 0.16;
+        giftGroup.rotation.z = Math.sin(t * 1.8) * 0.045;
       }
 
       renderer?.render(scene, camera);

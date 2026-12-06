@@ -55,16 +55,20 @@ function PakistaniDecemberNightSvg() {
       <circle cx="112" cy="134" r="1.4" fill="#FFFBEB" opacity="0.75" />
 
       {/* Glowing Golden Christmas Star outside window */}
-      <circle
+      <motion.circle
         cx="180"
         cy="82"
         r="24"
-        fill="rgba(251, 191, 36, 0.2)"
-        className="animate-pulse"
+        fill="rgba(251, 191, 36, 0.24)"
+        animate={{ r: [22, 29, 22], opacity: [0.5, 0.9, 0.5] }}
+        transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
       />
-      <path
+      <motion.path
         d="M180 54 L184 76 L206 82 L184 88 L180 112 L176 88 L154 82 L176 76 Z"
         fill="#FDE047"
+        animate={{ scale: [0.96, 1.08, 0.96] }}
+        transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+        style={{ transformOrigin: "180px 82px" }}
       />
       <circle cx="180" cy="82" r="4.5" fill="#FFFBEB" />
 
@@ -145,22 +149,29 @@ function PakistaniDecemberNightSvg() {
       <rect x="234" y="218" width="44" height="36" rx="8" fill="#F8FAFC" />
       <ellipse cx="256" cy="218" rx="22" ry="5.5" fill="#D97706" />
       <ellipse cx="256" cy="254" rx="32" ry="6" fill="#CBD5E1" />
-      {/* Gentle Chai Steam */}
-      <path
+      {/* Gentle Animated Chai Steam */}
+      <motion.path
         d="M248 208 Q243 198 250 188"
-        stroke="rgba(255,255,255,0.45)"
-        strokeWidth="2.2"
+        stroke="rgba(255,255,255,0.58)"
+        strokeWidth="2.4"
         strokeLinecap="round"
         fill="none"
-        className="animate-pulse"
+        animate={{ y: [0, -8, -14], opacity: [0.2, 0.8, 0] }}
+        transition={{ duration: 2.2, repeat: Infinity, ease: "easeOut" }}
       />
-      <path
+      <motion.path
         d="M262 208 Q267 196 260 185"
-        stroke="rgba(255,255,255,0.45)"
-        strokeWidth="2.2"
+        stroke="rgba(255,255,255,0.58)"
+        strokeWidth="2.4"
         strokeLinecap="round"
         fill="none"
-        className="animate-pulse"
+        animate={{ y: [0, -9, -15], opacity: [0.15, 0.75, 0] }}
+        transition={{
+          duration: 2.4,
+          delay: 0.75,
+          repeat: Infinity,
+          ease: "easeOut",
+        }}
       />
     </svg>
   );

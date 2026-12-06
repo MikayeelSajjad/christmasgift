@@ -120,22 +120,46 @@ export function NiceListScreen({
 
             <p className="mt-2 text-sm text-slate-300/80">{hintText}</p>
 
-            {/* Interactive 3D Layered Scanner Pad */}
+            {/* Interactive 3D Gyroscope Scanner Pad */}
             <div className="perspective-1200 relative my-8 flex items-center justify-center">
               <motion.div
                 animate={{
-                  scale: scanning ? [1, 1.22, 1] : [1, 1.08, 1],
-                  opacity: scanning ? [0.5, 0.85, 0.5] : [0.22, 0.38, 0.22],
+                  scale: scanning ? [1, 1.28, 1] : [1, 1.1, 1],
+                  opacity: scanning ? [0.55, 0.9, 0.55] : [0.24, 0.4, 0.24],
                 }}
-                transition={{ duration: scanning ? 0.8 : 2.2, repeat: Infinity }}
+                transition={{ duration: scanning ? 0.65 : 2.2, repeat: Infinity }}
                 className="absolute h-48 w-48 rounded-full bg-amber-400/25 blur-2xl"
               />
 
-              {/* Outer Rotating 3D Orbit Ring */}
+              {/* 3 Counter-Rotating 3D Gyroscope Rings */}
               <motion.div
                 animate={{ rotateZ: 360 }}
-                transition={{ duration: 16, repeat: Infinity, ease: "linear" }}
-                className="pointer-events-none absolute h-44 w-44 rounded-full border border-dashed border-amber-300/30"
+                transition={{
+                  duration: scanning ? 3.5 : 14,
+                  repeat: Infinity,
+                  ease: "linear",
+                }}
+                style={{ transform: "rotateX(62deg)" }}
+                className="pointer-events-none absolute h-48 w-48 rounded-full border-2 border-dashed border-amber-300/40"
+              />
+              <motion.div
+                animate={{ rotateZ: -360 }}
+                transition={{
+                  duration: scanning ? 2.8 : 11,
+                  repeat: Infinity,
+                  ease: "linear",
+                }}
+                style={{ transform: "rotateY(62deg)" }}
+                className="pointer-events-none absolute h-44 w-44 rounded-full border border-emerald-300/35"
+              />
+              <motion.div
+                animate={{ rotateZ: 360 }}
+                transition={{
+                  duration: scanning ? 4.2 : 16,
+                  repeat: Infinity,
+                  ease: "linear",
+                }}
+                className="pointer-events-none absolute h-40 w-40 rounded-full border border-amber-400/25"
               />
 
               <motion.button
@@ -208,9 +232,9 @@ export function NiceListScreen({
         ) : (
           <motion.div
             key="certificate"
-            initial={{ opacity: 0, rotateY: -22, scale: 0.88, y: 16 }}
+            initial={{ opacity: 0, rotateY: 160, scale: 0.78, y: 20 }}
             animate={{ opacity: 1, rotateY: 0, scale: 1, y: 0 }}
-            transition={{ type: "spring", stiffness: 200, damping: 18 }}
+            transition={{ type: "spring", stiffness: 160, damping: 17 }}
             className="w-full"
           >
             {/* 3D Tilt Holographic Gold Foil Certificate */}

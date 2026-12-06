@@ -54,7 +54,7 @@ export function ThreeChristmasTree({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.2;
+    renderer.toneMappingExposure = 1.25;
     renderer.domElement.style.position = "absolute";
     renderer.domElement.style.inset = "0";
     renderer.domElement.style.width = "100%";
@@ -69,21 +69,20 @@ export function ThreeChristmasTree({
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 50);
-    camera.position.set(0, 0.35, 6.4);
-    camera.lookAt(0, 0.1, 0);
+    camera.position.set(0, 0.35, 6.45);
+    camera.lookAt(0, 0.05, 0);
 
-    // Lighting
-    scene.add(new THREE.AmbientLight("#D1FAE5", 0.85));
+    scene.add(new THREE.AmbientLight("#D1FAE5", 0.9));
 
-    const keyLight = new THREE.DirectionalLight("#FFFBEB", 2.2);
+    const keyLight = new THREE.DirectionalLight("#FFFBEB", 2.3);
     keyLight.position.set(3.5, 5, 4);
     scene.add(keyLight);
 
-    const warmFill = new THREE.PointLight("#F59E0B", 10, 15);
+    const warmFill = new THREE.PointLight("#F59E0B", 12, 16);
     warmFill.position.set(-3, 1, 3);
     scene.add(warmFill);
 
-    const starPointLight = new THREE.PointLight("#FDE047", 0, 12);
+    const starPointLight = new THREE.PointLight("#FDE047", 0, 14);
     starPointLight.position.set(0, 2.25, 0.5);
     scene.add(starPointLight);
 
@@ -94,7 +93,7 @@ export function ThreeChristmasTree({
     const disposables: Array<{ dispose: () => void }> = [];
 
     // Snowy Base Platform
-    const baseGeo = new THREE.CylinderGeometry(1.55, 1.7, 0.16, 36);
+    const baseGeo = new THREE.CylinderGeometry(1.6, 1.75, 0.16, 36);
     const baseMat = new THREE.MeshStandardMaterial({
       color: "#E2E8F0",
       roughness: 0.55,
@@ -115,6 +114,24 @@ export function ThreeChristmasTree({
     trunkMesh.position.y = -1.62;
     treeGroup.add(trunkMesh);
     disposables.push(trunkGeo, trunkMat);
+
+    // Mini 3D Gift Boxes under the Tree
+    const miniBoxGeo = new THREE.BoxGeometry(0.36, 0.28, 0.36);
+    const miniGiftColors = ["#DC2626", "#F59E0B", "#059669"];
+    miniGiftColors.forEach((hex, idx) => {
+      const m = new THREE.MeshStandardMaterial({
+        color: hex,
+        roughness: 0.35,
+        metalness: 0.2,
+      });
+      disposables.push(m);
+      const box = new THREE.Mesh(miniBoxGeo, m);
+      const ang = idx * 2.1 + 0.5;
+      box.position.set(Math.cos(ang) * 0.92, -1.8, Math.sin(ang) * 0.92);
+      box.rotation.y = ang;
+      treeGroup.add(box);
+    });
+    disposables.push(miniBoxGeo);
 
     // 4 Layered Pine Cone Tiers
     const tiers = [
@@ -154,32 +171,88 @@ export function ThreeChristmasTree({
     const garlandMat = new THREE.MeshStandardMaterial({
       color: "#FBBF24",
       emissive: "#B45309",
-      emissiveIntensity: 0.3,
-      metalness: 0.85,
-      roughness: 0.2,
+      emissiveIntensity: 0.35,
+      metalness: 0.88,
+      roughness: 0.18,
     });
     const garlandMesh = new THREE.Mesh(garlandGeo, garlandMat);
     treeGroup.add(garlandMesh);
     disposables.push(garlandGeo, garlandMat);
 
+    // 22 Twinkling 3D Fairy Bulbs Along the Spiral
+    const fairyGeo = new THREE.SphereGeometry(0.055, 10, 10);
+    const fairyPalette = ["#FDE047", "#EF4444", "#FFFBEB", "#34D399"];
+    const fairyLights: Array<{
+      mat: THREE.MeshStandardMaterial;
+      phase: number;
+    }> = [];
+    disposables.push(fairyGeo);
+
+    for (let i = 0; i < 22; i++) {
+      const p = (i + 0.5) / 22;
+      const pt = spiralCurve.getPoint(p);
+      const hex = fairyPalette[i % fairyPalette.length];
+      const mat = new THREE.MeshStandardMaterial({
+        color: hex,
+        emissive: hex,
+        emissiveIntensity: 0.8,
+        roughness: 0.2,
+      });
+      disposables.push(mat);
+      const bulb = new THREE.Mesh(fairyGeo, mat);
+      bulb.position.copy(pt).multiplyScalar(1.03);
+      bulb.position.y = pt.y;
+      treeGroup.add(bulb);
+      fairyLights.push({ mat, phase: i * 0.7 });
+    }
+
+    // Swirling Golden Stardust Helix Around Tree
+    const dustCount = 48;
+    const dustPositions = new Float32Array(dustCount * 3);
+    const dustPhases = new Float32Array(dustCount);
+    for (let i = 0; i < dustCount; i++) {
+      const ang = (i / dustCount) * Math.PI * 4;
+      const r = 1.65 + (i % 3) * 0.18;
+      dustPositions[i * 3] = Math.cos(ang) * r;
+      dustPositions[i * 3 + 1] = -1.7 + (i / dustCount) * 3.6;
+      dustPositions[i * 3 + 2] = Math.sin(ang) * r;
+      dustPhases[i] = ang;
+    }
+    const dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute(
+      "position",
+      new THREE.BufferAttribute(dustPositions, 3)
+    );
+    const dustMat = new THREE.PointsMaterial({
+      color: "#FDE68A",
+      size: 0.08,
+      transparent: true,
+      opacity: 0.8,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const dustPoints = new THREE.Points(dustGeo, dustMat);
+    treeGroup.add(dustPoints);
+    disposables.push(dustGeo, dustMat);
+
     // Top 3D Beveled Golden Star
-    const starGeo = createChristmasStarGeometry(0.36, 0.15, 5, 0.1);
+    const starGeo = createChristmasStarGeometry(0.38, 0.16, 5, 0.11);
     const starMat = new THREE.MeshStandardMaterial({
       color: "#64748B",
       emissive: "#F59E0B",
       emissiveIntensity: 0,
-      metalness: 0.85,
-      roughness: 0.2,
+      metalness: 0.88,
+      roughness: 0.18,
     });
     const topStar = new THREE.Mesh(starGeo, starMat);
-    topStar.position.y = 1.75;
+    topStar.position.y = 1.78;
     treeGroup.add(topStar);
     disposables.push(starGeo, starMat);
 
     // 4 Interactive 3D Ornaments + Generous Hit Targets
-    const ornamentGeo = new THREE.SphereGeometry(0.19, 24, 24);
+    const ornamentGeo = new THREE.SphereGeometry(0.195, 24, 24);
     const capGeo = new THREE.CylinderGeometry(0.055, 0.065, 0.08, 12);
-    const hitGeo = new THREE.SphereGeometry(0.38, 12, 12);
+    const hitGeo = new THREE.SphereGeometry(0.4, 12, 12);
     const hitMat = new THREE.MeshBasicMaterial({
       transparent: true,
       opacity: 0,
@@ -205,9 +278,9 @@ export function ThreeChristmasTree({
       const mat = new THREE.MeshStandardMaterial({
         color: "#475569",
         emissive: spec.color,
-        emissiveIntensity: 0.08,
-        metalness: 0.68,
-        roughness: 0.2,
+        emissiveIntensity: 0.1,
+        metalness: 0.72,
+        roughness: 0.18,
       });
       const mesh = new THREE.Mesh(ornamentGeo, mat);
       mesh.position.set(spec.x, spec.y, spec.z);
@@ -220,7 +293,7 @@ export function ThreeChristmasTree({
       hitMesh.position.copy(mesh.position);
       hitMesh.userData = { ornamentIndex: idx };
 
-      const light = new THREE.PointLight(spec.color, 0, 2.8);
+      const light = new THREE.PointLight(spec.color, 0, 3.2);
       light.position.copy(mesh.position);
 
       treeGroup.add(mesh);
@@ -238,7 +311,6 @@ export function ThreeChristmasTree({
       });
     });
 
-    // Pointer Interaction (Drag to Spin OR Tap Ornament via Raycaster)
     const raycaster = new THREE.Raycaster();
     const pointerNdc = new THREE.Vector2();
     const canvasEl = renderer.domElement;
@@ -248,7 +320,7 @@ export function ThreeChristmasTree({
     let startY = 0;
     let prevX = 0;
     let dragDist = 0;
-    let spinVel = 0.004;
+    let spinVel = 0.005;
 
     const onPointerDown = (e: PointerEvent) => {
       isDown = true;
@@ -265,7 +337,7 @@ export function ThreeChristmasTree({
       const dx = e.clientX - prevX;
       prevX = e.clientX;
       dragDist = Math.hypot(e.clientX - startX, e.clientY - startY);
-      spinVel = dx * 0.012;
+      spinVel = dx * 0.013;
       treeGroup.rotation.y += spinVel;
     };
 
@@ -314,39 +386,49 @@ export function ThreeChristmasTree({
     const unlitStarColor = new THREE.Color("#64748B");
 
     const animate = () => {
-      t += 0.018;
+      t += 0.02;
 
       if (!isDown) {
         treeGroup.rotation.y += spinVel;
-        // Gently oscillate back toward front-facing slow spin
-        const targetSpin = Math.cos(t * 0.45) * 0.0035;
+        const targetSpin = Math.cos(t * 0.45) * 0.0045;
         spinVel += (targetSpin - spinVel) * 0.04;
       }
 
       const activeSet = litRef.current;
       const allLit = activeSet.length === 4;
 
+      // Twinkle all 22 fairy bulbs
+      for (const f of fairyLights) {
+        f.mat.emissiveIntensity =
+          (allLit ? 1.15 : 0.65) + Math.sin(t * 3.5 + f.phase) * 0.45;
+      }
+
+      // Spin & lift swirling stardust
+      dustPoints.rotation.y = t * (allLit ? 0.65 : 0.3);
+      dustMat.opacity = allLit ? 0.95 : 0.65;
+
       for (const entry of ornamentEntries) {
         const isLit = activeSet.includes(entry.index);
         const targetColor = isLit ? new THREE.Color(entry.colorHex) : unlitColor;
         entry.mat.color.lerp(targetColor, 0.14);
         entry.mat.emissiveIntensity +=
-          ((isLit ? 0.95 : 0.08 + Math.sin(t * 3 + entry.index) * 0.06) -
+          ((isLit ? 1.1 : 0.1 + Math.sin(t * 3.2 + entry.index) * 0.07) -
             entry.mat.emissiveIntensity) *
           0.14;
-        entry.light.intensity += ((isLit ? 4.5 : 0) - entry.light.intensity) * 0.14;
-        const targetScale = isLit ? 1.15 : 1 + Math.sin(t * 2.5 + entry.index) * 0.04;
+        entry.light.intensity += ((isLit ? 5.2 : 0) - entry.light.intensity) * 0.14;
+        const targetScale = isLit
+          ? 1.18 + Math.sin(t * 4 + entry.index) * 0.03
+          : 1 + Math.sin(t * 2.5 + entry.index) * 0.05;
         entry.mesh.scale.setScalar(targetScale);
       }
 
-      // Top Star Ignition
       starMat.color.lerp(allLit ? litStarColor : unlitStarColor, 0.12);
       starMat.emissiveIntensity +=
-        ((allLit ? 1.2 : 0.05) - starMat.emissiveIntensity) * 0.12;
+        ((allLit ? 1.35 : 0.05) - starMat.emissiveIntensity) * 0.12;
       starPointLight.intensity +=
-        ((allLit ? 18 : 0) - starPointLight.intensity) * 0.12;
-      topStar.rotation.y += allLit ? 0.035 : 0.008;
-      topStar.scale.setScalar(allLit ? 1.18 + Math.sin(t * 4) * 0.05 : 1);
+        ((allLit ? 20 : 0) - starPointLight.intensity) * 0.12;
+      topStar.rotation.y += allLit ? 0.04 : 0.01;
+      topStar.scale.setScalar(allLit ? 1.2 + Math.sin(t * 4.5) * 0.06 : 1);
 
       renderer?.render(scene, camera);
       rafId = requestAnimationFrame(animate);

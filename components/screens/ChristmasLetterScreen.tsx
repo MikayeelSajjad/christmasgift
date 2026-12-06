@@ -92,13 +92,23 @@ export function ChristmasLetterScreen({
             transition={{ duration: 0.32 }}
             className="flex w-full flex-col items-center py-6"
           >
-            {/* True 3D Crimson Envelope with Hinged Flap */}
-            <TiltCard3D maxTilt={10} disabled={flapOpening}>
+            {/* True 3D Levitating Crimson Envelope with Hinged Flap */}
+            <TiltCard3D maxTilt={11} disabled={flapOpening}>
               <motion.button
                 type="button"
                 onClick={handleOpenEnvelope}
+                animate={
+                  flapOpening
+                    ? { y: 12, rotateX: 8 }
+                    : { y: [0, -7, 0], rotateX: [0, 2, 0] }
+                }
+                transition={{
+                  duration: flapOpening ? 0.35 : 3.4,
+                  repeat: flapOpening ? 0 : Infinity,
+                  ease: "easeInOut",
+                }}
                 whileTap={{ scale: 0.97 }}
-                className="preserve-3d group relative mx-auto block h-56 w-full max-w-[330px] rounded-2xl border border-amber-300/40 bg-gradient-to-br from-[#991B1B] via-[#7F1D1D] to-[#581111] shadow-[0_28px_60px_rgba(0,0,0,0.6)] focus:outline-none"
+                className="preserve-3d group relative mx-auto block h-56 w-full max-w-[330px] rounded-2xl border border-amber-300/40 bg-gradient-to-br from-[#991B1B] via-[#7F1D1D] to-[#581111] shadow-[0_32px_68px_rgba(0,0,0,0.65)] focus:outline-none"
                 aria-label="Open Christmas letter envelope"
               >
                 {/* Inner Gold Foil Pocket Preview */}
@@ -206,9 +216,9 @@ export function ChristmasLetterScreen({
         ) : (
           <motion.div
             key="stationery"
-            initial={{ opacity: 0, y: 45, rotateX: 16, scale: 0.92 }}
+            initial={{ opacity: 0, y: 95, rotateX: 32, scale: 0.8 }}
             animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
-            transition={{ type: "spring", stiffness: 180, damping: 20 }}
+            transition={{ type: "spring", stiffness: 165, damping: 18 }}
             className="flex w-full flex-col"
           >
             {/* 3D Tilt Parchment Letter Card */}
